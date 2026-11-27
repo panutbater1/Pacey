@@ -1361,7 +1361,7 @@ button{font-family:Outfit,system-ui,sans-serif}
       </button>
       </sc-if>
 
-      <div style="flex-shrink: 0; background: #262628; border-radius: 24px; padding: 16px 18px 8px; display: flex; flex-direction: column">
+      <div id="pacey-before-you-go" style="flex-shrink: 0; background: #262628; border-radius: 24px; padding: 16px 18px 8px; display: flex; flex-direction: column">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 6px">
           <span style="font-size: 18px; font-weight: 700">Before you go</span>
           <span style="display: flex; align-items: center; gap: 12px">
@@ -2859,6 +2859,22 @@ button{font-family:Outfit,system-ui,sans-serif}
     </div>
   </sc-if>
 
+  <sc-if value="{{startCheckOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 15; display: flex; flex-direction: column; justify-content: flex-end">
+      <button aria-label="Close" onClick="{{closeStartCheck}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border: none; background: rgba(0, 0, 0, 0.6); cursor: pointer"></button>
+      <div role="alertdialog" aria-label="Done your Before you go list?" aria-describedby="pacey-start-check-body" onKeyDown="{{startCheckKey}}" style="position: relative; background: #262628; border-radius: 28px 28px 0 0; padding: 12px 24px 34px; display: flex; flex-direction: column; gap: 14px">
+        <div style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #4A4A4E"></div>
+        <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">Done your <span style="color: #6EE7C1">Before you go</span> list?</div>
+        <div id="pacey-start-check-body" style="display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: #B8B8BE; line-height: 1.45">
+          <span>{{startCheckBody}}</span>
+          <span style="color: #FFFFFF">{{startCheckLeft}}</span>
+        </div>
+        <button ref="{{focusOnOpen}}" onClick="{{startCheckGo}}" style="height: 62px; border-radius: 31px; border: none; background: #6EE7C1; color: #1A1A1C; font-size: 18px; font-weight: 700; cursor: pointer">Start my night</button>
+        <button onClick="{{startCheckList}}" style="height: 56px; border-radius: 28px; border: none; background: #353538; color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer">Check my list</button>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{bigPlanAsk}}" hint-placeholder-val="{{false}}">
     <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 15; display: flex; flex-direction: column; justify-content: flex-end">
       <button aria-label="Close" onClick="{{keepTen}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border: none; background: rgba(0, 0, 0, 0.6); cursor: pointer"></button>
@@ -4187,6 +4203,19 @@ class Component extends DCLogic {
       if (g > 10 * 60 || g < 30) this.setState(Object.assign({}, patch || {}, { timeAsk: { gap: g } }));
       else this.setState(Object.assign({}, patch || {}, startFresh));
     };
+    // Starting from Home or the quick start: if the Before you go list isn't all ticked, ask first.
+    // Skipped on the morning-after screen, where the list isn't shown.
+    const doStart = (kind) => {
+      if (kind === 'usual') beginNight({ plan: usualP.n, homeH: usualP.h, homeMi: usualP.mi, rideIdx: usualP.ride, lastPreset: 'steady' });
+      else if (s.notifyAllowed == null) this.setState({ screen: 'notify', notifyThen: 'night' });
+      else beginNight();
+    };
+    const askOrStart = (kind) => {
+      if (checkDefs.length > 0 && doneCount < checkDefs.length && !showLastNight) this.setState({ startCheckAsk: kind });
+      else doStart(kind);
+    };
+    const leftNames = checklist.filter((c) => !c.on).map((c) => c.label.trim()).filter((t) => t);
+    const startCheckLeft = leftNames.length ? 'Still to do: ' + leftNames.slice(0, 3).join(', ') + (leftNames.length > 3 ? ' +' + (leftNames.length - 3) + ' more' : '') : '';
     const askGap = s.timeAsk ? s.timeAsk.gap : 0;
     const askNoun = s.plan === 1 ? cur.one : nounMany;
     const timeAskBody = !s.timeAsk ? '' : askGap < 30
@@ -4905,7 +4934,7 @@ class Component extends DCLogic {
       usualN: usualP.n,
       usualName: presetDefs[1][1],
       usualSummary: usualP.n + ' ' + usualNoun + ' · home by ' + pad(usualP.h) + ':' + pad(usualP.mi * 5) + ' · ' + rides[usualP.ride],
-      startUsual: () => beginNight({ plan: usualP.n, homeH: usualP.h, homeMi: usualP.mi, rideIdx: usualP.ride, lastPreset: 'steady' }),
+      startUsual: () => askOrStart('usual'),
       historyTip: historyTip,
       showMorningAfter: () => this.setState({ morningAfter: true, nights: [Object.assign({}, lastNight, { keepOpen: true })].concat(s.nights.slice(1)) }),
       morningReady: morningReady,
@@ -5363,7 +5392,17 @@ class Component extends DCLogic {
       ridePillC: s.picker === 'ride' ? '#6EE7C1' : '#FFFFFF',
       toggleHomePicker: () => this.setState({ picker: s.picker === 'home' ? null : 'home', pickerTarget: null }),
       toggleRidePicker: () => this.setState({ picker: s.picker === 'ride' ? null : 'ride', pickerTarget: null }),
-      startNight: () => { if (s.notifyAllowed == null) this.setState({ screen: 'notify', notifyThen: 'night' }); else beginNight(); },
+      startNight: () => askOrStart('night'),
+      startCheckOpen: !!s.startCheckAsk,
+      startCheckBody: "You've ticked " + doneCount + ' of ' + checkDefs.length + '.',
+      startCheckLeft: startCheckLeft,
+      startCheckGo: () => { const k = s.startCheckAsk; this.setState({ startCheckAsk: null }); doStart(k); },
+      startCheckList: () => {
+        this.setState({ startCheckAsk: null, screen: 'drink', picker: null });
+        setTimeout(() => { const el = document.getElementById('pacey-before-you-go'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+      },
+      closeStartCheck: () => this.setState({ startCheckAsk: null }),
+      startCheckKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); this.setState({ startCheckAsk: null }); } },
       timeAskOpen: !!s.timeAsk,
       timeAskBody: timeAskBody,
       timeAskOptions: timeAskOptions,
