@@ -4204,14 +4204,13 @@ class Component extends DCLogic {
       else this.setState(Object.assign({}, patch || {}, startFresh));
     };
     // Starting from Home or the quick start: if the Before you go list isn't all ticked, ask first.
-    // Skipped on the morning-after screen, where the list isn't shown.
     const doStart = (kind) => {
       if (kind === 'usual') beginNight({ plan: usualP.n, homeH: usualP.h, homeMi: usualP.mi, rideIdx: usualP.ride, lastPreset: 'steady' });
       else if (s.notifyAllowed == null) this.setState({ screen: 'notify', notifyThen: 'night' });
       else beginNight();
     };
     const askOrStart = (kind) => {
-      if (checkDefs.length > 0 && doneCount < checkDefs.length && !showLastNight) this.setState({ startCheckAsk: kind });
+      if (checkDefs.length > 0 && doneCount < checkDefs.length) this.setState({ startCheckAsk: kind });
       else doStart(kind);
     };
     const leftNames = checklist.filter((c) => !c.on).map((c) => c.label.trim()).filter((t) => t);
@@ -5398,7 +5397,7 @@ class Component extends DCLogic {
       startCheckLeft: startCheckLeft,
       startCheckGo: () => { const k = s.startCheckAsk; this.setState({ startCheckAsk: null }); doStart(k); },
       startCheckList: () => {
-        this.setState({ startCheckAsk: null, screen: 'drink', picker: null });
+        this.setState({ startCheckAsk: null, screen: 'drink', picker: null, morningAfter: false });
         setTimeout(() => { const el = document.getElementById('pacey-before-you-go'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
       },
       closeStartCheck: () => this.setState({ startCheckAsk: null }),
