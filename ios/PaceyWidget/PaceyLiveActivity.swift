@@ -22,6 +22,7 @@ private extension PaceyActivityAttributes.ContentState {
     /// Water first: the plan is reached, or it's past last call / home by.
     var waterOnly: Bool { planReached || waterNext }
     var countText: String { "\(drinks) of \(plan)" }
+    var shortCountText: String { "\(drinks)/\(plan)" }
     var waterText: String { "\(water) water" }
     var accent: Color { planReached ? Palette.orange : Palette.mint }
     var a11ySummary: String {
@@ -69,17 +70,25 @@ struct PaceyLiveActivity: Widget {
                 }
             } compactLeading: {
                 GlassIcon(color: Palette.mint)
-                    .frame(width: 20, height: 20)
+                    .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
             } compactTrailing: {
+                // fixedSize so the island grows to fit "4 of 5" instead of cutting it off.
                 Text(s.countText)
                     .font(.caption.weight(.bold))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
                     .foregroundStyle(s.accent)
                     .accessibilityLabel(s.a11ySummary)
             } minimal: {
-                GlassIcon(color: s.accent)
-                    .frame(width: 18, height: 18)
+                // Shown when another app shares the island: just the count, e.g. "4/5".
+                Text(s.shortCountText)
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(s.accent)
                     .accessibilityLabel(s.a11ySummary)
             }
             .keylineTint(Palette.mint)
