@@ -3336,7 +3336,9 @@ class Component extends DCLogic {
     const EMPTY_NIGHT = { title: 'No nights yet', day: '', date: nowDate.toISOString().slice(0, 10), plan: 4, endTick: 0, entries: [], start: START };
     const startOf = (n) => (n && n.start != null ? n.start : 21 * 60 + 5);
     const rides = ['Taxi', 'Rideshare', 'Public transport', 'Lift from a friend', 'Walking'];
-    // Emergency number (the medical one where it differs) and legal drinking age by country.
+    // Emergency number and legal drinking age by country. Main number = 112 across the EU (works from any phone,
+    // best for tourists). Exceptions: GB 999, NO 113, CH 144. "N also works" (ALSO_WORKS below) shows the national
+    // ambulance/medical number where one exists; the call button always dials the main number.
     const COUNTRIES = [
       ['AR', 'Argentina', '107', 18], ['AU', 'Australia', '000', 18], ['AT', 'Austria', '112', 18], ['BE', 'Belgium', '112', 18],
       ['BR', 'Brazil', '192', 18], ['BG', 'Bulgaria', '112', 18], ['CA', 'Canada', '911', 19], ['HR', 'Croatia', '112', 18],
@@ -3382,8 +3384,8 @@ class Component extends DCLogic {
     // Someone can set the country by hand (travelling, VPN, odd time zone). 'auto' or nothing = detected.
     const countrySetByHand = !!(s.countryOverride && s.countryOverride !== 'auto' && COUNTRIES.some((c) => c[0] === s.countryOverride));
     const country = countrySetByHand ? COUNTRIES.find((c) => c[0] === s.countryOverride) : detectedCountry;
-    // Other emergency numbers that also work there.
-    const ALSO_WORKS = { GB: '112', IE: '999', NO: '112', CH: '112', CZ: '155', SK: '155' };
+    // Other emergency numbers that also work there (national ambulance/medical line, or 112 where the main is local).
+    const ALSO_WORKS = { GB: '112', IE: '999', NO: '112', CH: '112', CZ: '155', SK: '155', AT: '144', BE: '100', HR: '194', FR: '15', GR: '166', IT: '118', LV: '113' };
     const alsoWorks = ALSO_WORKS[country[0]] || '';
     const emergencyNumber = country[2];
     const THE = ['US', 'GB', 'NL', 'PH', 'AE'];
