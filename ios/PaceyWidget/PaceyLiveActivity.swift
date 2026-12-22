@@ -36,34 +36,51 @@ private extension PaceyActivityAttributes.ContentState {
 struct PaceyLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PaceyActivityAttributes.self) { context in
-            LockScreenView(state: context.state)
+            LockScreenView(state: context.state, logged: context.loggedPopup)
                 .activityBackgroundTint(Palette.charcoal)
                 .activitySystemActionForegroundColor(Palette.mint)
         } dynamicIsland: { context in
             let s = context.state
+            let logged = context.loggedPopup
             return DynamicIsland {
+                // The "logged" popup takes the place of the count and water text for a few seconds,
+                // in a fixed-height row, so the buttons below never move.
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack(spacing: 8) {
-                        GlassIcon(color: Palette.mint).frame(width: 22, height: 22)
-                        Text(s.countText).font(.title3.weight(.bold)).foregroundStyle(s.accent)
+                    Group {
+                        if let logged {
+                            Text(logged)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        } else {
+                            HStack(spacing: 8) {
+                                GlassIcon(color: Palette.mint).frame(width: 22, height: 22)
+                                Text(s.countText).font(.title3.weight(.bold)).foregroundStyle(s.accent)
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(s.drinks) of \(s.plan) drinks")
+                        }
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(s.drinks) of \(s.plan) drinks")
+                    .frame(maxWidth: .infinity, minHeight: topRowHeight, maxHeight: topRowHeight, alignment: .leading)
                     .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(s.waterText)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Palette.sky)
-                        .padding(.trailing, 4)
+                    Group {
+                        if let logged {
+                            UndoButton(logged: logged)
+                        } else {
+                            Text(s.waterText)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Palette.sky)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: topRowHeight, maxHeight: topRowHeight, alignment: .trailing)
+                    .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 10) {
-                        if let logged = s.lastLogged {
-                            LoggedRow(text: logged)
-                        } else if s.waterOnly {
-                            StatusLine(state: s)
-                        }
+                        if s.waterOnly { StatusLine(state: s) }
                         ButtonsRow(state: s)
                     }
                     .padding(.top, 6)
@@ -98,25 +115,32 @@ struct PaceyLiveActivity: Widget {
 
 private struct LockScreenView: View {
     let state: PaceyActivityAttributes.ContentState
+    let logged: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
+            // Same fixed-height row either way: the "logged" popup swaps in for the count, then goes.
             HStack(alignment: .center, spacing: 10) {
-                GlassIcon(color: Palette.mint).frame(width: 26, height: 26)
-                (Text(state.countText)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(state.planReached ? Palette.orange : .white)
-                 + Text(" drinks").font(.subheadline).foregroundStyle(Palette.muted))
-                Spacer(minLength: 8)
-                Text(state.waterText).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sky)
+                if let logged {
+                    Text(logged).font(.headline).foregroundStyle(.white).lineLimit(1)
+                    Spacer(minLength: 8)
+                    UndoButton(logged: logged)
+                } else {
+                    HStack(alignment: .center, spacing: 10) {
+                        GlassIcon(color: Palette.mint).frame(width: 26, height: 26)
+                        (Text(state.countText)
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(state.planReached ? Palette.orange : .white)
+                         + Text(" drinks").font(.subheadline).foregroundStyle(Palette.muted))
+                        Spacer(minLength: 8)
+                        Text(state.waterText).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sky)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(state.a11ySummary)
+                }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(state.a11ySummary)
-            if let logged = state.lastLogged {
-                LoggedRow(text: logged)
-            } else if state.waterOnly {
-                StatusLine(state: state)
-            }
+            .frame(height: topRowHeight)
+            if state.waterOnly { StatusLine(state: state) }
             ButtonsRow(state: state)
         }
         .padding(16)
@@ -206,24 +230,29 @@ private struct GlassFill: Shape {
 }
 
 
-private struct LoggedRow: View {
-    let text: String
+/// Height of the top row (count, or the "logged" popup). Fixed so the popup never moves the buttons.
+/// 36pt, not 44, so the expanded Dynamic Island still fits; Undo is made wide to keep it easy to tap.
+private let topRowHeight: CGFloat = 36
+
+private extension ActivityViewContext<PaceyActivityAttributes> {
+    /// The "logged" popup, only for a few seconds: it's hidden once the content goes stale
+    /// (LockLog sets staleDate) even if the follow-up update that clears it never runs.
+    var loggedPopup: String? { isStale ? nil : state.lastLogged }
+}
+
+private struct UndoButton: View {
+    let logged: String
 
     var body: some View {
-        HStack {
-            Text(text).font(.footnote.weight(.semibold)).foregroundStyle(.white)
-            Spacer(minLength: 8)
-            Button(intent: UndoIntent()) {
-                Text("Undo")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Palette.mint)
-                    .frame(minWidth: 64, minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Undo: \(text)")
+        Button(intent: UndoIntent()) {
+            Text("Undo")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.mint)
+                .frame(minWidth: 76, minHeight: topRowHeight)
+                .background(Palette.card, in: Capsule())
         }
-        .padding(.horizontal, 12)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: 14))
+        .buttonStyle(.plain)
+        .accessibilityLabel("Undo: \(logged)")
     }
 }
 
