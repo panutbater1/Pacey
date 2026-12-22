@@ -4,6 +4,7 @@ import SwiftUI
 import WidgetKit
 
 // Lock screen and Dynamic Island for a night out. Colours from the brief (section 5).
+// Kept calm on purpose: the count, water, two buttons. No next-drink time or countdown.
 // No red (that's for emergency and help only), and nothing that pushes another drink:
 // once the plan is reached, + Water is the main button and + Drink goes plain grey.
 private enum Palette {
@@ -20,21 +21,13 @@ private enum Palette {
 private extension PaceyActivityAttributes.ContentState {
     /// Water first: the plan is reached, or it's past last call / home by.
     var waterOnly: Bool { planReached || waterNext }
-    /// The next drink time, only while it's still ahead.
-    var upcoming: Date? { nextDrinkAt.flatMap { $0 > Date() ? $0 : nil } }
     var countText: String { "\(drinks) of \(plan)" }
+    var waterText: String { "\(water) water" }
     var accent: Color { planReached ? Palette.orange : Palette.mint }
-    var statusText: String {
-        if planReached { return "You've reached your plan" }
-        if waterNext { return "Water from here" }
-        return upcoming == nil ? "On pace" : "Next drink"
-    }
     var a11ySummary: String {
-        var t = "\(drinks) of \(plan) drinks, \(water) water. "
-        if planReached { t += "You've reached your plan. Switch to water from here." }
-        else if waterNext { t += "Water from here." }
-        else if let next = upcoming { t += "Next drink at \(next.formatted(date: .omitted, time: .shortened))." }
-        else { t += "On pace." }
+        var t = "\(drinks) of \(plan) drinks, \(water) water."
+        if planReached { t += " You've reached your plan. Switch to water from here." }
+        else if waterNext { t += " Water from here." }
         return t
     }
 }
@@ -49,33 +42,44 @@ struct PaceyLiveActivity: Widget {
             let s = context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        GlassIcon(color: Palette.mint).frame(width: 22, height: 22)
                         Text(s.countText).font(.title3.weight(.bold)).foregroundStyle(s.accent)
-                        Text("drinks").font(.caption).foregroundStyle(Palette.muted)
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(s.drinks) of \(s.plan) drinks")
                     .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    StatusView(state: s, alignment: .trailing).padding(.trailing, 4)
+                    Text(s.waterText)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.sky)
+                        .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 8) {
-                        if let logged = s.lastLogged { LoggedRow(text: logged) }
+                    VStack(spacing: 10) {
+                        if let logged = s.lastLogged {
+                            LoggedRow(text: logged)
+                        } else if s.waterOnly {
+                            StatusLine(state: s)
+                        }
                         ButtonsRow(state: s)
                     }
+                    .padding(.top, 6)
                 }
             } compactLeading: {
-                Text("\(s.drinks)/\(s.plan)")
+                GlassIcon(color: Palette.mint)
+                    .frame(width: 20, height: 20)
+                    .accessibilityHidden(true)
+            } compactTrailing: {
+                Text(s.countText)
                     .font(.caption.weight(.bold))
+                    .monospacedDigit()
                     .foregroundStyle(s.accent)
                     .accessibilityLabel(s.a11ySummary)
-            } compactTrailing: {
-                CompactStatus(state: s)
             } minimal: {
-                Text("\(s.drinks)")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(s.accent)
+                GlassIcon(color: s.accent)
+                    .frame(width: 18, height: 18)
                     .accessibilityLabel(s.a11ySummary)
             }
             .keylineTint(Palette.mint)
@@ -87,78 +91,111 @@ private struct LockScreenView: View {
     let state: PaceyActivityAttributes.ContentState
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Pacey").font(.caption.weight(.semibold)).foregroundStyle(Palette.mint)
-                    Text(state.countText)
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
-                    + Text(" drinks").font(.subheadline).foregroundStyle(Palette.muted)
-                }
-                .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 10) {
+                GlassIcon(color: Palette.mint).frame(width: 26, height: 26)
+                (Text(state.countText)
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(state.planReached ? Palette.orange : .white)
+                 + Text(" drinks").font(.subheadline).foregroundStyle(Palette.muted))
                 Spacer(minLength: 8)
-                StatusView(state: state, alignment: .trailing)
+                Text(state.waterText).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sky)
             }
-            if state.planReached {
-                Text("Switch to water from here.").font(.footnote).foregroundStyle(Palette.soft)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(state.a11ySummary)
+            if let logged = state.lastLogged {
+                LoggedRow(text: logged)
+            } else if state.waterOnly {
+                StatusLine(state: state)
             }
-            if let logged = state.lastLogged { LoggedRow(text: logged) }
             ButtonsRow(state: state)
         }
-        .padding(14)
+        .padding(16)
     }
 }
 
-/// "Next drink 22:15 · 12:34", "On pace", or the plan / water wording.
-private struct StatusView: View {
-    let state: PaceyActivityAttributes.ContentState
-    let alignment: HorizontalAlignment
-
-    var body: some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(state.statusText)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(state.planReached ? Palette.orange : Palette.soft)
-            if !state.waterOnly, let next = state.upcoming {
-                HStack(spacing: 4) {
-                    Text(next, style: .time)
-                    Text("·")
-                    Text(timerInterval: Date()...next, countsDown: true)
-                        .monospacedDigit()
-                }
-                .font(.caption)
-                .foregroundStyle(Palette.muted)
-            } else if state.waterOnly {
-                Text("\(state.water) water").font(.caption).foregroundStyle(Palette.sky)
-            }
-        }
-        .multilineTextAlignment(alignment == .trailing ? .trailing : .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(state.a11ySummary)
-    }
-}
-
-private struct CompactStatus: View {
+/// Only shown when it's water time: "You've reached your plan · Switch to water" or "Water from here".
+private struct StatusLine: View {
     let state: PaceyActivityAttributes.ContentState
 
     var body: some View {
         Group {
-            if state.waterOnly {
-                Text("Water").foregroundStyle(state.planReached ? Palette.orange : Palette.sky)
-            } else if let next = state.upcoming {
-                Text(timerInterval: Date()...next, countsDown: true)
-                    .monospacedDigit()
-                    .frame(maxWidth: 44)
-                    .foregroundStyle(Palette.soft)
+            if state.planReached {
+                Text("You've reached your plan").foregroundStyle(Palette.orange)
+                + Text(" · Switch to water").foregroundStyle(Palette.soft)
             } else {
-                Text("On pace").foregroundStyle(Palette.soft)
+                Text("Water from here").foregroundStyle(Palette.soft)
             }
         }
-        .font(.caption.weight(.semibold))
-        .accessibilityLabel(state.a11ySummary)
+        .font(.footnote.weight(.semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// The Pacey logo (design/LogoTilt): a tilted cocktail glass with two bubbles, drawn in one colour
+/// so it stays readable at Dynamic Island size. Coordinates are the logo's 200x200 SVG.
+private struct GlassIcon: View {
+    let color: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            ZStack {
+                GlassOutline().stroke(color, style: StrokeStyle(lineWidth: max(1.6, side * 0.085),
+                                                                lineCap: .round, lineJoin: .round))
+                GlassFill().fill(color)
+            }
+            .frame(width: side, height: side)
+        }
+    }
+}
+
+private let logoCrop = CGRect(x: 18, y: 34, width: 150, height: 150)
+
+private func logoTransform(_ rect: CGRect) -> CGAffineTransform {
+    // Crop to the drawn area of the logo (about x 26...160, y 42...176, centred) and scale into rect.
+    let crop = logoCrop
+    let scale = min(rect.width, rect.height) / crop.width
+    let tilt = CGAffineTransform(translationX: 110, y: 105).rotated(by: -22 * .pi / 180)
+        .translatedBy(x: -110, y: -105)
+    let fit = CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: scale, y: scale)
+        .translatedBy(x: -crop.minX, y: -crop.minY)
+    return tilt.concatenating(fit)
+}
+
+private struct GlassOutline: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 58, y: 62)); p.addLine(to: CGPoint(x: 162, y: 62))
+        p.addLine(to: CGPoint(x: 110, y: 118)); p.closeSubpath()
+        p.move(to: CGPoint(x: 110, y: 118)); p.addLine(to: CGPoint(x: 110, y: 164))
+        p.move(to: CGPoint(x: 86, y: 168))
+        p.addQuadCurve(to: CGPoint(x: 134, y: 168), control: CGPoint(x: 110, y: 158))
+        return p.applying(logoTransform(rect))
+    }
+}
+
+private struct GlassFill: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 76, y: 80)); p.addLine(to: CGPoint(x: 144, y: 80))
+        p.addLine(to: CGPoint(x: 110, y: 113)); p.closeSubpath()
+        var glass = p.applying(logoTransform(rect))
+        // The bubbles aren't tilted in the logo.
+        let scale = min(rect.width, rect.height) / logoCrop.width
+        func bubble(_ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
+            let c = CGPoint(x: rect.minX + (cx - logoCrop.minX) * scale, y: rect.minY + (cy - logoCrop.minY) * scale)
+            glass.addEllipse(in: CGRect(x: c.x - r * scale, y: c.y - r * scale, width: 2 * r * scale, height: 2 * r * scale))
+        }
+        bubble(34, 62, 8)
+        // The small bubble would touch the rim at Dynamic Island size, so only draw it when larger.
+        if min(rect.width, rect.height) >= 40 { bubble(52, 76, 5) }
+        return glass
+    }
+}
+
 
 private struct LoggedRow: View {
     let text: String

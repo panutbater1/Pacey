@@ -53,6 +53,9 @@ struct PaceyWebView: UIViewRepresentable {
         weak var webView: WKWebView?
         private var loaded = false
         private var replaying = false
+        /// Retries left when the page isn't ready for lock screen taps yet.
+        private var retriesLeft = 0
+        private static let maxRetries = 5
 
         override init() {
             super.init()
@@ -73,6 +76,11 @@ struct PaceyWebView: UIViewRepresentable {
 
         /// Only while the app is open: in the background the lock screen keeps its "Logged" message and Undo.
         @objc private func replayLockTaps() {
+            retriesLeft = Self.maxRetries
+            tryReplay()
+        }
+
+        private func tryReplay() {
             DispatchQueue.main.async { [weak self] in
                 guard let self, let webView = self.webView, self.loaded, !self.replaying,
                       UIApplication.shared.applicationState == .active else { return }
@@ -83,11 +91,17 @@ struct PaceyWebView: UIViewRepresentable {
                 self.replaying = true
                 webView.evaluateJavaScript("window.paceyApplyLockActions ? window.paceyApplyLockActions(\(json)) : false") { result, _ in
                     self.replaying = false
-                    guard (result as? Bool) == true else { return } // page not ready: try again next time
+                    guard (result as? Bool) == true else {
+                        // Page not ready yet: try again shortly, a few times, while the app is open.
+                        guard self.retriesLeft > 0 else { return }
+                        self.retriesLeft -= 1
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.tryReplay() }
+                        return
+                    }
                     LockQueue.remove(first: list.count)
                     LockQueue.lastLogged = nil
                     webView.evaluateJavaScript("window.paceyLockResend && window.paceyLockResend()", completionHandler: nil)
-                    if !LockQueue.actions.isEmpty { self.replayLockTaps() }
+                    if !LockQueue.actions.isEmpty { self.tryReplay() }
                 }
             }
         }
