@@ -48,7 +48,7 @@ Simple, friendly language. **No code in updates.** Arthur writes casually; reply
 ## Key facts and decisions
 - Launch markets: **UK and Europe** (not the UAE). Contact email: velfringv@gmail.com.
 - No blood alcohol (BAC) estimate. Removed on purpose for legal reasons.
-- Emergency red `#E5484D` (soft red text `#FF9B8F`). Red is used **only** for emergency and help.
+- Emergency red `#E5484D` (soft red text `#FF9B8F`). Filled red is used **only** for emergency and help. Delete actions (Remove from my drinks, Delete night) may use soft red text `#FF9B8F` on a plain button (Arthur, 22 Dec 2026).
 - Onboarding: age check (18+, with the consent tick) → 3 quiz questions → "Your suggested plan" → home. "Make it stick" is optional.
 - Sign-up is optional. It's offered on the night summary, the Nights tab and the Home profile icon. Never during a night out.
 - Database: Supabase project "Pacey" in Frankfurt (EU), URL `https://jhggxjztcslvpbdormny.supabase.co`. Google sign-in works. Apple sign-in comes later.
