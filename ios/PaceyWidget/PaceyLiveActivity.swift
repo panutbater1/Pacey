@@ -43,40 +43,27 @@ struct PaceyLiveActivity: Widget {
             let s = context.state
             let logged = context.loggedPopup
             return DynamicIsland {
-                // The "logged" popup takes the place of the count and water text for a few seconds,
+                // The count always stays; when it changes the number rolls over (numericText).
+                // For a few seconds after a lock tap, a small Undo pill takes the water text's spot
                 // in a fixed-height row, so the buttons below never move.
                 DynamicIslandExpandedRegion(.leading) {
-                    Group {
-                        if let logged {
-                            Text(logged)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        } else {
-                            HStack(spacing: 8) {
-                                GlassIcon(color: Palette.mint).frame(width: 22, height: 22)
-                                Text(s.countText).font(.title3.weight(.bold)).foregroundStyle(s.accent)
-                            }
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(s.drinks) of \(s.plan) drinks")
-                        }
+                    HStack(spacing: 8) {
+                        GlassIcon(color: Palette.mint).frame(width: 22, height: 22)
+                        Text(s.countText)
+                            .font(.title3.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(s.accent)
+                            .contentTransition(.numericText(value: Double(s.drinks)))
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(s.drinks) of \(s.plan) drinks")
                     .frame(maxWidth: .infinity, minHeight: topRowHeight, maxHeight: topRowHeight, alignment: .leading)
                     .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Group {
-                        if let logged {
-                            UndoButton(logged: logged)
-                        } else {
-                            Text(s.waterText)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Palette.sky)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: topRowHeight, maxHeight: topRowHeight, alignment: .trailing)
-                    .padding(.trailing, 4)
+                    WaterOrUndo(state: s, logged: logged)
+                        .frame(maxWidth: .infinity, minHeight: topRowHeight, maxHeight: topRowHeight, alignment: .trailing)
+                        .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 10) {
@@ -96,6 +83,7 @@ struct PaceyLiveActivity: Widget {
                     .monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()
+                    .contentTransition(.numericText(value: Double(s.drinks)))
                     .foregroundStyle(s.accent)
                     .accessibilityLabel(s.a11ySummary)
             } minimal: {
@@ -105,6 +93,7 @@ struct PaceyLiveActivity: Widget {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .contentTransition(.numericText(value: Double(s.drinks)))
                     .foregroundStyle(s.accent)
                     .accessibilityLabel(s.a11ySummary)
             }
@@ -119,25 +108,22 @@ private struct LockScreenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Same fixed-height row either way: the "logged" popup swaps in for the count, then goes.
+            // Fixed-height row: the count always stays (and rolls over when it changes);
+            // only the water text swaps for a small Undo pill for a few seconds after a lock tap.
             HStack(alignment: .center, spacing: 10) {
-                if let logged {
-                    Text(logged).font(.headline).foregroundStyle(.white).lineLimit(1)
-                    Spacer(minLength: 8)
-                    UndoButton(logged: logged)
-                } else {
-                    HStack(alignment: .center, spacing: 10) {
-                        GlassIcon(color: Palette.mint).frame(width: 26, height: 26)
-                        (Text(state.countText)
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(state.planReached ? Palette.orange : .white)
-                         + Text(" drinks").font(.subheadline).foregroundStyle(Palette.muted))
-                        Spacer(minLength: 8)
-                        Text(state.waterText).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.sky)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(state.a11ySummary)
+                HStack(alignment: .center, spacing: 10) {
+                    GlassIcon(color: Palette.mint).frame(width: 26, height: 26)
+                    (Text(state.countText)
+                        .font(.title2.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(state.planReached ? Palette.orange : .white)
+                     + Text(" drinks").font(.subheadline).foregroundStyle(Palette.muted))
+                        .contentTransition(.numericText(value: Double(state.drinks)))
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.drinks) of \(state.plan) drinks")
+                Spacer(minLength: 8)
+                WaterOrUndo(state: state, logged: logged)
             }
             .frame(height: topRowHeight)
             if state.waterOnly { StatusLine(state: state) }
@@ -230,14 +216,37 @@ private struct GlassFill: Shape {
 }
 
 
-/// Height of the top row (count, or the "logged" popup). Fixed so the popup never moves the buttons.
+/// Height of the top row (count, plus water or Undo). Fixed so Undo never moves the buttons.
 /// 44pt so Undo is a full-size tap target.
 private let topRowHeight: CGFloat = 44
 
 private extension ActivityViewContext<PaceyActivityAttributes> {
-    /// The "logged" popup, only for a few seconds: it's hidden once the content goes stale
+    /// Set for a few seconds after a lock tap (shows Undo): it's hidden once the content goes stale
     /// (LockLog sets staleDate) even if the follow-up update that clears it never runs.
     var loggedPopup: String? { isStale ? nil : state.lastLogged }
+}
+
+/// The water count, or for a few seconds after a lock tap, the Undo pill in its place.
+private struct WaterOrUndo: View {
+    let state: PaceyActivityAttributes.ContentState
+    let logged: String?
+
+    var body: some View {
+        Group {
+            if let logged {
+                UndoButton(logged: logged)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            } else {
+                Text(state.waterText)
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.sky)
+                    .contentTransition(.numericText(value: Double(state.water)))
+                    .accessibilityLabel("\(state.water) water")
+                    .transition(.opacity)
+            }
+        }
+    }
 }
 
 private struct UndoButton: View {
@@ -252,7 +261,7 @@ private struct UndoButton: View {
                 .background(Palette.card, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Undo: \(logged)")
+        .accessibilityLabel(logged == "Water logged" ? "Undo last water" : "Undo last drink")
     }
 }
 
