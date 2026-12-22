@@ -1628,6 +1628,19 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9AA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
               </button>
             </sc-for>
+            <sc-if value="{{g.hasUnits}}" hint-placeholder-val="{{false}}">
+              <div role="radiogroup" aria-label="Units for drink sizes" style="min-height: 60px; padding: 8px 16px; display: flex; align-items: center; gap: 14px">
+                <span style="width: 36px; height: 36px; border-radius: 10px; background: #F5A3D3; color: #1A1A1C; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"></path></svg>
+                </span>
+                <span style="flex-grow: 1; font-size: 16px; font-weight: 600">Units</span>
+                <span style="display: flex; gap: 4px; padding: 3px; border-radius: 24px; background: #353538">
+                  <sc-for list="{{unitOptions}}" as="u" hint-placeholder-count="2">
+                    <button role="radio" aria-checked="{{u.checked}}" aria-label="{{u.aria}}" onClick="{{u.pick}}" style="min-width: 64px; height: 44px; padding: 0 12px; border-radius: 22px; border: none; background: {{u.bg}}; color: {{u.fg}}; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{u.label}}</button>
+                  </sc-for>
+                </span>
+              </div>
+            </sc-if>
           </div>
         </div>
       </sc-for>
@@ -1891,24 +1904,15 @@ button{font-family:Outfit,system-ui,sans-serif}
 
       <sc-if value="{{subSizes}}" hint-placeholder-val="{{false}}">
         <div style="flex-shrink: 0; font-size: 15px; color: #B8B8BE; line-height: 1.45">Set the size and strength of what you drink. Pacey uses this to estimate the alcohol you've had.</div>
-        <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 0 18px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <div style="display: flex; flex-direction: column; gap: 2px">
-            <div style="font-size: 16px; font-weight: 600">Show in fluid ounces</div>
-            <div style="font-size: 13px; color: #9A9AA0">{{unitsSub}}</div>
-          </div>
-          <button role="switch" aria-checked="{{ozChecked}}" aria-label="Show in fluid ounces" onClick="{{toggleUnits}}" style="width: 56px; height: 44px; flex-shrink: 0; padding: 6px 0; border: none; background: none; cursor: pointer">
-            <span style="display: block; width: 56px; height: 32px; border-radius: 16px; background: {{ozBg}}; transition: background 0.2s ease">
-              <span style="display: block; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; position: relative; top: 3px; left: {{ozKnob}}; transition: left 0.2s ease"></span>
-            </span>
-          </button>
-        </div>
-        <sc-if value="{{sz.showTabs}}" hint-placeholder-val="{{true}}">
-          <div role="group" aria-label="Drink type" style="flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; margin: 0 -24px; padding: 0 24px">
-            <sc-for list="{{sz.tabs}}" as="tb" hint-placeholder-count="3">
-              <button onClick="{{tb.pick}}" aria-label="{{tb.aria}}" aria-pressed="{{tb.pressed}}" style="flex-shrink: 0; height: 44px; padding: 0 18px; border-radius: 22px; border: none; background: {{tb.bg}}; color: {{tb.fg}}; font-size: 15px; font-weight: 700; cursor: pointer">{{tb.label}}</button>
-            </sc-for>
-          </div>
-        </sc-if>
+        <button onClick="{{sz.openPick}}" aria-label="{{sz.pickAria}}" aria-haspopup="dialog" aria-expanded="{{sz.pickExpanded}}" style="flex-shrink: 0; min-height: 60px; background: #262628; border: none; border-radius: 22px; padding: 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+          <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+            <span style="font-size: 13px; font-weight: 600; color: #9A9AA0">Drink</span>
+            <span style="font-size: 20px; font-weight: 800">{{sz.label}}</span>
+          </span>
+          <span style="width: 44px; height: 44px; border-radius: 22px; background: #353538; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </span>
+        </button>
         <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 16px 18px 6px; display: flex; flex-direction: column">
           <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 14px">
             <div role="img" aria-label="{{sz.glassAria}}" style="position: relative; width: 160px; height: 200px; flex-shrink: 0">
@@ -1974,7 +1978,7 @@ button{font-family:Outfit,system-ui,sans-serif}
             </div>
           </div>
         </div>
-        <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Only the drink types you picked show here. The alcohol amount is an estimate from these numbers. Pacey can't measure your blood alcohol.</div>
+        <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">The alcohol amount is an estimate from these numbers. Pacey can't measure your blood alcohol.</div>
       </sc-if>
 
       <sc-if value="{{subReminders}}" hint-placeholder-val="{{false}}">
@@ -2871,6 +2875,33 @@ button{font-family:Outfit,system-ui,sans-serif}
     </div>
   </sc-if>
 
+  <sc-if value="{{sz.pickOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 15; display: flex; flex-direction: column; justify-content: flex-end">
+      <button aria-label="Close" onClick="{{sz.closePick}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border: none; background: rgba(0, 0, 0, 0.6); cursor: pointer"></button>
+      <div role="dialog" aria-label="Pick a drink" onKeyDown="{{sz.pickKey}}" style="position: relative; height: 82%; background: #262628; border-radius: 28px 28px 0 0; padding: 12px 24px 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #4A4A4E; flex-shrink: 0"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0">
+          <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">Pick a <span style="color: #6EE7C1">drink</span></div>
+          <button aria-label="Close" ref="{{focusOnOpen}}" onClick="{{sz.closePick}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div style="font-size: 14px; color: #9A9AA0; line-height: 1.4; flex-shrink: 0">Set the size and strength for each one.</div>
+        <div role="radiogroup" aria-label="Drink" style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 0 -24px; padding: 0 24px 30px; display: flex; flex-direction: column">
+          <sc-for list="{{sz.pickList}}" as="c" hint-placeholder-count="5">
+            <button role="radio" aria-checked="{{c.checked}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; border: none; border-bottom: 1px solid #353538; background: none; padding: 6px 2px; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 16px; font-weight: {{c.weight}}">{{c.name}}</span>
+                <span style="font-size: 13px; color: #9A9AA0">{{c.sub}}</span>
+              </span>
+              <span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center; opacity: {{c.tick}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{testerNoteOpen}}" hint-placeholder-val="{{false}}">
     <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 31; display: flex; flex-direction: column; justify-content: flex-end">
       <div aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6)"></div>
@@ -3527,7 +3558,9 @@ class Component extends DCLogic {
       if (dir > 0) { const up = list.find((x) => x > v + 0.001); return up == null ? v : up; }
       const down = list.slice().reverse().find((x) => x < v - 0.001); return down == null ? v : down;
     };
-    const sizeDef = selDefs.find((d) => d.k === s.sizeTab) || selDefs[0];
+    const sizeDef = dtDefs.find((d) => d.k === s.sizeTab) || selDefs[0];
+    // Picked drinks first, then the rest, so the list can grow into a longer catalogue.
+    const pickDefs = selDefs.concat(dtDefs.filter((d) => sel.indexOf(d.k) === -1));
     const sz = (() => {
       const d = sizeDef;
       const k = GLASS[d.k] ? d.k : 'mixed';
@@ -3541,10 +3574,19 @@ class Component extends DCLogic {
       // Only clamp to the range when the person taps, so an older saved size is never changed by itself.
       const stepVol = (dir) => setSize(d.k, { ml: Math.max(g.min, Math.min(g.max, ml + dir * g.step)) });
       return {
-        showTabs: selDefs.length > 1,
-        tabs: selDefs.map((t) => {
+        label: d.label,
+        pickAria: 'Drink: ' + d.label + '. Change',
+        pickOpen: !!s.sizePick,
+        pickExpanded: s.sizePick ? 'true' : 'false',
+        openPick: () => this.setState({ sizePick: true }),
+        closePick: () => this.setState({ sizePick: false }),
+        pickKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); this.setState({ sizePick: false }); } },
+        pickList: pickDefs.map((t) => {
           const on = t.k === d.k;
-          return { label: t.label, aria: 'Sizes for ' + t.label.toLowerCase(), pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : '#262628', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ sizeTab: t.k }) };
+          const tz = sizeOf(t.k);
+          const sub = volText(tz.ml) + ' · ' + tz.abv + '%' + (sel.indexOf(t.k) !== -1 ? ' · In your drinks' : '');
+          return { name: t.label, sub: sub, aria: t.label + ', ' + sub, checked: on ? 'true' : 'false', tick: on ? '1' : '0', weight: on ? '700' : '500',
+            pick: () => this.setState({ sizeTab: t.k, sizePick: false }) };
         }),
         isShot: k === 'shot', isWine: k === 'wine', isBeer: k === 'beer', isCocktail: k === 'cocktail', isMixed: k === 'mixed',
         fill: Math.round(Math.min(1, ml / g.cap) * (g.bottom - g.top)) + 'px',
@@ -3576,9 +3618,9 @@ class Component extends DCLogic {
         abvMore: () => setSize(d.k, { abv: listStep(abvList, z.abv, 1) })
       };
     })();
-    const unitOptions = [['ml', 'Millilitres (ml)'], ['oz', 'Fluid ounces (oz)']].map((u) => {
-      const on = (s.units || 'ml') === u[0];
-      return { label: u[1], pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : 'transparent', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ units: u[0] }) };
+    const unitOptions = [['ml', 'ml', 'Millilitres'], ['oz', 'fl oz', 'Fluid ounces']].map((u) => {
+      const on = (oz ? 'oz' : 'ml') === u[0];
+      return { label: u[1], aria: u[2], checked: on ? 'true' : 'false', bg: on ? '#6EE7C1' : 'transparent', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ units: u[0] }) };
     });
     const typeMenuItems = selDefs.map((d, i) => ({
       label: d.label,
@@ -4428,6 +4470,7 @@ class Component extends DCLogic {
         row('Drink type', single ? selDefs[0].label : selDefs.length + ' types', 'M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v8M8.500 21h7', '#B9A4FF', 'drinktype'),
         row('Drink sizes', oz ? 'fl oz' : 'ml', 'M7 3h10M8 3v4l-2 4v10h12V11l-2-4V3M6 14h12', '#F5A3D3', 'sizes'),
         row('Reminders', remindersOnCount + ' on', 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4', '#5CC8F5', 'reminders')] },
+      { title: 'Display', hasUnits: true, rows: [] },
       { title: 'Safety', rows: [
         row('Emergency and safety', '', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', '#FF9B8F', 'safety')] },
       { title: 'Privacy and legal', rows: [
@@ -4435,7 +4478,7 @@ class Component extends DCLogic {
         row('Data and privacy', '', 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4', '#B8B8BE', 'privacy'),
         row('About Pacey', '', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01', '#B8B8BE', 'about')] }
     ];
-    settingsGroups.forEach((g) => g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }));
+    settingsGroups.forEach((g) => { g.hasUnits = !!g.hasUnits; g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }); });
     const subTitles = { sizes: 'Drink', quick: 'Quick start', drinktype: 'Drink type', profile: 'Profile', plan: 'Pace plan', reminders: 'Reminders', safety: 'Emergency and safety', privacy: 'Data and privacy', about: 'About Pacey', terms: 'Terms and conditions' };
 
     hours.forEach((h, i) => {
@@ -5182,11 +5225,6 @@ class Component extends DCLogic {
       subSizes: sp === 'sizes',
       sz: sz,
       unitOptions: unitOptions,
-      ozChecked: oz ? 'true' : 'false',
-      ozBg: oz ? '#6EE7C1' : '#4A4A4E',
-      ozKnob: oz ? '27px' : '3px',
-      unitsSub: oz ? 'Sizes show in fl oz' : 'Sizes show in ml',
-      toggleUnits: () => this.setState({ units: oz ? 'ml' : 'oz' }),
       showAnim: !!s.anim,
       animShot: !!s.anim && s.anim.type === 'shot',
       animBeer: !!s.anim && s.anim.type === 'beer',
