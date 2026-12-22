@@ -150,6 +150,7 @@ button{font-family:Outfit,system-ui,sans-serif}
       <div style="font-size: 34px; font-weight: 800; line-height: 1.08; letter-spacing: -0.8px">{{qPlain}} <span style="color: #6EE7C1">{{qAccent}}</span></div>
       <div style="font-size: 16px; color: #B8B8BE; line-height: 1.45">{{qHint}}</div>
 
+      <sc-if value="{{qSingle}}" hint-placeholder-val="{{true}}">
       <div style="display: flex; flex-direction: column; gap: 10px">
         <sc-for list="{{qOptions}}" as="o" hint-placeholder-count="4">
           <button onClick="{{o.pick}}" style="min-height: 68px; padding: 12px 18px; border-radius: 22px; border: 2px solid {{o.ring}}; background: #262628; color: #FFFFFF; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; cursor: pointer">
@@ -158,8 +159,35 @@ button{font-family:Outfit,system-ui,sans-serif}
           </button>
         </sc-for>
       </div>
+      </sc-if>
       <sc-if value="{{qMulti}}" hint-placeholder-val="{{false}}">
-        <div style="flex-grow: 1"></div>
+        <input type="search" aria-label="Search drinks" placeholder="Search drinks, e.g. spritz" value="{{quizSearch}}" onChange="{{setQuizSearch}}" style="flex-shrink: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: none; background: #262628; color: #FFFFFF; font-family: Outfit, sans-serif; font-size: 16px">
+        <div role="group" aria-label="Drinks" style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: -8px -24px 0; padding: 0 24px; display: flex; flex-direction: column">
+          <sc-if value="{{quizEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding: 24px 2px; font-size: 15px; color: #9A9AA0; text-align: center">No drinks match</div>
+          </sc-if>
+          <sc-for list="{{quizRows}}" as="c" hint-placeholder-count="5">
+            <sc-if value="{{c.isToggle}}" hint-placeholder-val="{{false}}">
+              <button aria-expanded="{{c.expanded}}" aria-label="{{c.aria}}" onClick="{{c.toggle}}" style="min-height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: none; border-bottom: 1px solid #353538; background: none; padding: 6px 2px; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+                <span style="font-size: 16px; font-weight: 700">{{c.head}} <span style="color: #9A9AA0; font-weight: 600">· {{c.count}}</span></span>
+                <span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{c.rot}}); transition: transform 0.2s ease"><path d="M6 9l6 6 6-6"></path></svg></span>
+              </button>
+            </sc-if>
+            <sc-if value="{{c.isHead}}" hint-placeholder-val="{{false}}">
+              <div role="presentation" style="flex-shrink: 0; padding: 18px 2px 6px; font-size: 13px; font-weight: 700; color: #6EE7C1; letter-spacing: 0.4px; text-transform: uppercase">{{c.head}}</div>
+            </sc-if>
+            <sc-if value="{{c.isRow}}" hint-placeholder-val="{{true}}">
+            <button role="checkbox" aria-checked="{{c.checked}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; border: none; border-bottom: 1px solid #353538; background: none; padding: 6px 2px; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 16px; font-weight: {{c.weight}}">{{c.name}}</span>
+                <span style="font-size: 13px; color: #9A9AA0">{{c.sub}}</span>
+              </span>
+              <span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center; opacity: {{c.tick}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+            </button>
+            </sc-if>
+          </sc-for>
+        </div>
+        <div aria-live="polite" style="flex-shrink: 0; margin-top: -8px; font-size: 14px; font-weight: 600; color: #9A9AA0; text-align: center">{{quizPicked}}</div>
         <button onClick="{{quizDone}}" aria-disabled="{{quizDoneDisabled}}" style="height: 62px; flex-shrink: 0; border-radius: 31px; border: none; background: {{quizDoneBg}}; color: {{quizDoneFg}}; font-size: 18px; font-weight: 700; cursor: pointer">Continue</button>
         <button onClick="{{quizSkip}}" style="min-height: 44px; flex-shrink: 0; border: none; background: none; color: #9A9AA0; font-size: 16px; font-weight: 600; cursor: pointer">Skip for now</button>
       </sc-if>
@@ -1274,7 +1302,7 @@ button{font-family:Outfit,system-ui,sans-serif}
       <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
         <button onClick="{{addWater}}" style="height: 76px; border-radius: 38px; border: none; background: {{waterBg}}; color: {{waterFg}}; font-size: 22px; font-weight: 700; cursor: pointer">+ Water</button>
         <div style="position: relative; height: 76px; border-radius: 38px; background: {{drinkBg}}; display: flex; align-items: stretch">
-          <button onClick="{{addDrink}}" style="flex-grow: 1; min-width: 0; padding: 0 0 0 18px; border: none; background: none; color: {{drinkFg}}; font-size: 22px; font-weight: 700; cursor: pointer; white-space: nowrap">+ {{btnNoun}}</button>
+          <button onClick="{{addDrink}}" style="flex-grow: 1; min-width: 0; padding: 0 4px 0 18px; border: none; background: none; color: {{drinkFg}}; font-size: {{btnFont}}; line-height: 1.1; font-weight: 700; cursor: pointer; white-space: {{btnWrap}}; overflow: hidden">+ {{btnNoun}}</button>
           <span style="width: 1px; margin: 20px 0; background: {{drinkFg}}; opacity: 0.25"></span>
           <button onClick="{{toggleTypeMenu}}" aria-label="Change drink type" aria-expanded="{{typeMenuExpanded}}" style="width: 54px; flex-shrink: 0; border: none; background: none; color: {{drinkFg}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg>
@@ -1597,6 +1625,19 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9AA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
               </button>
             </sc-for>
+            <sc-if value="{{g.hasUnits}}" hint-placeholder-val="{{false}}">
+              <div role="radiogroup" aria-label="Units for drink sizes" style="min-height: 60px; padding: 8px 16px; display: flex; align-items: center; gap: 14px">
+                <span style="width: 36px; height: 36px; border-radius: 10px; background: #F5A3D3; color: #1A1A1C; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"></path></svg>
+                </span>
+                <span style="flex-grow: 1; font-size: 16px; font-weight: 600">Units</span>
+                <span style="display: flex; gap: 4px; padding: 3px; border-radius: 24px; background: #353538">
+                  <sc-for list="{{unitOptions}}" as="u" hint-placeholder-count="2">
+                    <button role="radio" aria-checked="{{u.checked}}" aria-label="{{u.aria}}" onClick="{{u.pick}}" style="min-width: 64px; height: 44px; padding: 0 12px; border-radius: 22px; border: none; background: {{u.bg}}; color: {{u.fg}}; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{u.label}}</button>
+                  </sc-for>
+                </span>
+              </div>
+            </sc-if>
           </div>
         </div>
       </sc-for>
@@ -1613,11 +1654,11 @@ button{font-family:Outfit,system-ui,sans-serif}
       <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
         <button onClick="{{settingsBack}}" style="height: 44px; padding: 0 14px 0 8px; border-radius: 22px; border: none; background: #262628; color: #FFFFFF; display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; cursor: pointer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
-          Settings
+          {{settingsBackLabel}}
         </button>
       </div>
       <div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: -6px -24px 0; padding: 0 24px 12px; display: flex; flex-direction: column; gap: 16px">
-        <div style="flex-shrink: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">{{subTitle}}</div>
+        <div style="flex-shrink: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">{{subTitle}}<span style="color: #6EE7C1">{{subTitleMint}}</span></div>
 
       <sc-if value="{{subProfile}}" hint-placeholder-val="{{false}}">
         <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 6px">
@@ -1858,47 +1899,100 @@ button{font-family:Outfit,system-ui,sans-serif}
         <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Drinks for each quick start can go up to your average of {{chipCap}}.</div>
       </sc-if>
 
-      <sc-if value="{{subSizes}}" hint-placeholder-val="{{false}}">
-        <div style="flex-shrink: 0; font-size: 15px; color: #B8B8BE; line-height: 1.45">Set the size and strength of what you drink. Pacey uses this to estimate the alcohol you've had.</div>
-        <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 0 18px; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <div style="display: flex; flex-direction: column; gap: 2px">
-            <div style="font-size: 16px; font-weight: 600">Show in fluid ounces</div>
-            <div style="font-size: 13px; color: #9A9AA0">{{unitsSub}}</div>
-          </div>
-          <button role="switch" aria-checked="{{ozChecked}}" aria-label="Show in fluid ounces" onClick="{{toggleUnits}}" style="width: 56px; height: 44px; flex-shrink: 0; padding: 6px 0; border: none; background: none; cursor: pointer">
-            <span style="display: block; width: 56px; height: 32px; border-radius: 16px; background: {{ozBg}}; transition: background 0.2s ease">
-              <span style="display: block; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; position: relative; top: 3px; left: {{ozKnob}}; transition: left 0.2s ease"></span>
-            </span>
-          </button>
+      <sc-if value="{{subMyList}}" hint-placeholder-val="{{false}}">
+        <div style="flex-shrink: 0; font-size: 15px; color: #B8B8BE; line-height: 1.45">Each drink counts as one towards your plan. Tap one to set its size and strength.</div>
+        <div role="list" aria-label="My drinks" style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 0 18px; display: flex; flex-direction: column">
+          <sc-for list="{{myDrinks}}" as="m" hint-placeholder-count="3">
+            <button role="listitem" aria-label="{{m.aria}}" onClick="{{m.open}}" style="min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: none; border-top: 1px solid {{m.divider}}; background: none; padding: 8px 0; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+              <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 16px; font-weight: 700">{{m.name}}</span>
+                <span style="font-size: 13px; color: #9A9AA0">{{m.sub}}</span>
+                <sc-if value="{{m.hasTip}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #FF8A3D">{{m.tip}}</span></sc-if>
+              </span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9AA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
+            </button>
+          </sc-for>
         </div>
-        <sc-for list="{{sizeRows}}" as="z" hint-placeholder-count="2">
-          <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 14px 18px 6px; display: flex; flex-direction: column">
-            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px">
-              <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.3px">{{z.name}}</span>
-              <span style="font-size: 14px; font-weight: 700; color: #6EE7C1">{{z.alc}} alcohol each</span>
-            </div>
-            <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
-              <div style="font-size: 16px; font-weight: 600">Size</div>
-              <div style="display: flex; align-items: center; gap: 10px">
-                <button aria-label="{{z.volLessLabel}}" onClick="{{z.volLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.volLessOff}}; cursor: pointer">−</button>
-                <div style="min-width: 104px; display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center">
-                  <span style="font-size: 17px; font-weight: 800">{{z.vol}}</span>
-                  <span style="font-size: 12px; font-weight: 600; color: #9A9AA0; white-space: nowrap">{{z.volName}}</span>
+        <button onClick="{{openAdd}}" aria-haspopup="dialog" style="flex-shrink: 0; min-height: 56px; background: #262628; border: none; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px; color: #6EE7C1; font-family: Outfit, sans-serif; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          Add a drink
+        </button>
+        <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Switch between your drinks in Drink mode with the arrow next to + Drink. Sizes are rough guides.</div>
+      </sc-if>
+
+      <sc-if value="{{subMyEdit}}" hint-placeholder-val="{{false}}">
+        <div style="flex-shrink: 0; font-size: 22px; font-weight: 800; line-height: 1.15">{{sz.label}}</div>
+        <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 16px 18px 6px; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 14px">
+            <div role="img" aria-label="{{sz.glassAria}}" style="position: relative; width: 160px; height: 200px; flex-shrink: 0">
+              <sc-if value="{{sz.isShot}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M48 70 L112 70 L106.3 162 L53.7 162 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 38px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
                 </div>
-                <button aria-label="{{z.volMoreLabel}}" onClick="{{z.volMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.volMoreOff}}; cursor: pointer">+</button>
-              </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M48 70 L112 70 L105 178 L55 178 Z"></path><path d="M54 162 L106 162"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isWine}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M44 20 L116 20 C116 74 102 100 80 100 C58 100 44 74 44 20 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 100px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M44 20 L116 20 C116 74 102 100 80 100 C58 100 44 74 44 20 Z"></path><path d="M80 100 L80 172"></path><path d="M56 174 L104 174"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isBeer}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M42 16 L118 16 L108 180 L52 180 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 20px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M42 16 L118 16 L108 180 L52 180 Z"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isCocktail}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M28 40 L132 40 L80 104 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 96px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M28 40 L132 40 L80 104 Z"></path><path d="M80 104 L80 172"></path><path d="M56 174 L104 174"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isMixed}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M50 20 L110 20 L107 180 L53 180 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 20px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M50 20 L110 20 L107 180 L53 180 Z"></path></svg>
+              </sc-if>
             </div>
-            <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
-              <div style="font-size: 16px; font-weight: 600">Strength</div>
-              <div style="display: flex; align-items: center; gap: 10px">
-                <button aria-label="{{z.abvLessLabel}}" onClick="{{z.abvLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.abvLessOff}}; cursor: pointer">−</button>
-                <div style="font-size: 17px; font-weight: 800; min-width: 104px; text-align: center">{{z.abv}}</div>
-                <button aria-label="{{z.abvMoreLabel}}" onClick="{{z.abvMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.abvMoreOff}}; cursor: pointer">+</button>
-              </div>
+            <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px">{{sz.vol}}</div>
+              <div style="font-size: 15px; font-weight: 600; color: #B8B8BE">{{sz.volName}}</div>
+              <div style="font-size: 14px; font-weight: 700; color: #6EE7C1; padding-top: 6px; line-height: 1.35">{{sz.alc}} alcohol each</div>
+              <sc-if value="{{sz.approx}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #9A9AA0; line-height: 1.35">Approx. Cocktails vary a lot by bar.</div></sc-if>
+              <sc-if value="{{sz.hasTip}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #FF8A3D; line-height: 1.35">Caffeine can hide how drunk you feel. Pace it and have water in between.</div></sc-if>
             </div>
           </div>
-        </sc-for>
-        <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Only the drink types you picked show here. The alcohol amount is an estimate from these numbers. Pacey can't measure your blood alcohol.</div>
+          <div role="group" aria-label="Common sizes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 12px">
+            <sc-for list="{{sz.chips}}" as="c" hint-placeholder-count="4">
+              <button onClick="{{c.pick}}" aria-label="{{c.aria}}" aria-pressed="{{c.pressed}}" style="min-height: 52px; padding: 6px 10px; border-radius: 16px; border: none; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
+                <span style="font-size: 16px; font-weight: 800">{{c.vol}}</span>
+                <sc-if value="{{c.hasLabel}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; color: {{c.sub}}">{{c.label}}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
+            <div style="font-size: 16px; font-weight: 600">Size</div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button aria-label="{{sz.volLessLabel}}" onClick="{{sz.volLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.volLessOff}}">−</button>
+              <div style="font-size: 17px; font-weight: 800; min-width: 96px; text-align: center">{{sz.vol}}</div>
+              <button aria-label="{{sz.volMoreLabel}}" onClick="{{sz.volMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.volMoreOff}}">+</button>
+            </div>
+          </div>
+          <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
+            <div style="font-size: 16px; font-weight: 600">Strength</div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button aria-label="{{sz.abvLessLabel}}" onClick="{{sz.abvLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.abvLessOff}}">−</button>
+              <div style="font-size: 17px; font-weight: 800; min-width: 96px; text-align: center">{{sz.abv}}</div>
+              <button aria-label="{{sz.abvMoreLabel}}" onClick="{{sz.abvMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.abvMoreOff}}">+</button>
+            </div>
+          </div>
+        </div>
+        <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">The alcohol amount is an estimate from these numbers. Pacey can't measure your blood alcohol.</div>
+        <sc-if value="{{sz.canRemove}}" hint-placeholder-val="{{true}}">
+          <button onClick="{{sz.remove}}" style="flex-shrink: 0; min-height: 56px; background: #262628; border: none; border-radius: 22px; padding: 0 18px; color: #FFFFFF; font-family: Outfit, sans-serif; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer">Remove from my drinks</button>
+        </sc-if>
       </sc-if>
 
       <sc-if value="{{subReminders}}" hint-placeholder-val="{{false}}">
@@ -1999,26 +2093,6 @@ button{font-family:Outfit,system-ui,sans-serif}
           </div>
         </sc-if>
         <button onClick="{{goPrivacyFromTerms}}" style="flex-shrink: 0; min-height: 48px; border: none; background: none; padding: 0; color: #6EE7C1; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer">Read the Privacy policy</button>
-      </sc-if>
-
-      <sc-if value="{{subDrinkType}}" hint-placeholder-val="{{false}}">
-        <div style="flex-shrink: 0; font-size: 15px; color: #B8B8BE; line-height: 1.45">Pick everything you might drink. You can switch between them in Drink mode with the arrow next to + Drink.</div>
-        <div role="group" aria-label="Drink types" style="flex-shrink: 0; background: #262628; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column">
-          <sc-for list="{{drinkTypes}}" as="t" hint-placeholder-count="5">
-            <button role="checkbox" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="min-height: 64px; border: none; border-top: 1px solid {{t.divider}}; background: none; padding: 10px 16px; display: flex; align-items: center; gap: 14px; color: #FFFFFF; text-align: left; cursor: pointer">
-              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
-                <span style="font-size: 16px; font-weight: 700">{{t.label}}</span>
-                <span style="font-size: 13px; color: #9A9AA0">{{t.size}}</span>
-              </span>
-              <span style="width: 26px; height: 26px; border-radius: 13px; border: 2px solid {{t.ring}}; background: {{t.fill}}; color: #1A1A1C; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">
-                <sc-if value="{{t.on}}" hint-placeholder-val="{{false}}">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
-                </sc-if>
-              </span>
-            </button>
-          </sc-for>
-        </div>
-        <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Each one counts as one towards your plan. Sizes are rough guides, not a measure of alcohol.</div>
       </sc-if>
 
       <sc-if value="{{subAbout}}" hint-placeholder-val="{{false}}">
@@ -2428,7 +2502,7 @@ button{font-family:Outfit,system-ui,sans-serif}
         <div aria-hidden="true" style="height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden"><div style="height: 6px; width: {{fillH}}; border-radius: 3px; background: linear-gradient(90deg, #6EE7C1, #5CC8F5)"></div></div>
         <sc-if value="{{laButtons}}" hint-placeholder-val="{{true}}">
           <div style="display: flex; align-items: center; gap: 8px; height: 48px">
-            <button onClick="{{laAddDrink}}" aria-label="{{laDrinkAria}}" style="flex-grow: 1; height: 48px; border-radius: 24px; border: none; background: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer">+ {{btnNoun}}</button>
+            <button onClick="{{laAddDrink}}" aria-label="{{laDrinkAria}}" style="flex-grow: 1; height: 48px; border-radius: 24px; border: none; background: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer; min-width: 0; padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">+ {{btnNoun}}</button>
             <button onClick="{{laAddWater}}" aria-label="{{laWaterAria}}" style="width: 100px; flex-shrink: 0; height: 44px; border-radius: 22px; border: none; background: rgba(255, 255, 255, 0.1); color: #5CC8F5; font-size: 15px; font-weight: 600; cursor: pointer">+ Water</button>
           </div>
         </sc-if>
@@ -2478,7 +2552,7 @@ button{font-family:Outfit,system-ui,sans-serif}
         <div aria-hidden="true" style="height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden"><div style="height: 6px; width: {{fillH}}; border-radius: 3px; background: linear-gradient(90deg, #6EE7C1, #5CC8F5)"></div></div>
         <sc-if value="{{laButtons}}" hint-placeholder-val="{{true}}">
           <div style="display: flex; align-items: center; gap: 8px; height: 48px">
-            <button onClick="{{laAddDrink}}" aria-label="{{laDrinkAria}}" style="flex-grow: 1; height: 48px; border-radius: 24px; border: none; background: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer">+ {{btnNoun}}</button>
+            <button onClick="{{laAddDrink}}" aria-label="{{laDrinkAria}}" style="flex-grow: 1; height: 48px; border-radius: 24px; border: none; background: rgba(255, 255, 255, 0.2); color: #FFFFFF; font-size: 17px; font-weight: 700; cursor: pointer; min-width: 0; padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">+ {{btnNoun}}</button>
             <button onClick="{{laAddWater}}" aria-label="{{laWaterAria}}" style="width: 100px; flex-shrink: 0; height: 44px; border-radius: 22px; border: none; background: rgba(255, 255, 255, 0.1); color: #5CC8F5; font-size: 15px; font-weight: 600; cursor: pointer">+ Water</button>
           </div>
         </sc-if>
@@ -2788,6 +2862,44 @@ button{font-family:Outfit,system-ui,sans-serif}
               <span style="font-size: 15px; font-weight: 700; color: #FF9B8F">{{c.number}}</span>
               <span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center; opacity: {{c.tick}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
             </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{addOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 15; display: flex; flex-direction: column; justify-content: flex-end">
+      <button aria-label="Close" onClick="{{closeAdd}}" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; border: none; background: rgba(0, 0, 0, 0.6); cursor: pointer"></button>
+      <div role="dialog" aria-label="Add a drink" onKeyDown="{{addKey}}" style="position: relative; height: 82%; background: #262628; border-radius: 28px 28px 0 0; padding: 12px 24px 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #4A4A4E; flex-shrink: 0"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0">
+          <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">Add a <span style="color: #6EE7C1">drink</span></div>
+          <button aria-label="Close" ref="{{focusOnOpen}}" onClick="{{closeAdd}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <input type="search" aria-label="Search drinks" placeholder="Search drinks, e.g. spritz" value="{{addSearch}}" onChange="{{setAddSearch}}" style="flex-shrink: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: none; background: #353538; color: #FFFFFF; font-family: Outfit, sans-serif; font-size: 16px">
+        <div role="group" aria-label="Drinks" style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: 0 -24px; padding: 0 24px 30px; display: flex; flex-direction: column">
+          <sc-if value="{{addEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding: 24px 2px; font-size: 15px; color: #9A9AA0; text-align: center">No drinks match</div>
+          </sc-if>
+          <sc-for list="{{addRows}}" as="c" hint-placeholder-count="5">
+            <sc-if value="{{c.isToggle}}" hint-placeholder-val="{{false}}">
+              <button aria-expanded="{{c.expanded}}" aria-label="{{c.aria}}" onClick="{{c.toggle}}" style="min-height: 52px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: none; border-bottom: 1px solid #353538; background: none; padding: 6px 2px; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+                <span style="font-size: 16px; font-weight: 700">{{c.head}} <span style="color: #9A9AA0; font-weight: 600">· {{c.count}}</span></span>
+                <span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{c.rot}}); transition: transform 0.2s ease"><path d="M6 9l6 6 6-6"></path></svg></span>
+              </button>
+            </sc-if>
+            <sc-if value="{{c.isRow}}" hint-placeholder-val="{{true}}">
+            <button aria-label="{{c.aria}}" aria-disabled="{{c.disabled}}" onClick="{{c.pick}}" style="min-height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; border: none; border-bottom: 1px solid #353538; background: none; padding: 6px 2px; color: {{c.fg}}; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 16px; font-weight: 500">{{c.name}}</span>
+                <span style="font-size: 13px; color: #9A9AA0">{{c.sub}}</span>
+              </span>
+              <sc-if value="{{c.notAdded}}" hint-placeholder-val="{{true}}"><span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></sc-if>
+            </button>
+            </sc-if>
           </sc-for>
         </div>
       </div>
@@ -3368,9 +3480,68 @@ class Component extends DCLogic {
       { k: 'cocktail', label: 'Cocktails', one: 'cocktail', many: 'cocktails', btn: 'Cocktail', size: 'Often more than one shot in each' },
       { k: 'mixed', label: 'Other', one: 'drink', many: 'drinks', btn: 'Drink', size: 'Anything else, counted as one' }
     ];
+    // Drinks catalogue: real drinks with a typical size (ml) and strength (%). Each one has a base type
+    // (one of the five above) for its glass, sizes, calories and icon. Typical values only; cocktails vary a lot.
+    const CATALOG = [
+      ['Beer', [
+        ['lager', 'Lager', 'beer', 568, 4.0], ['premium_lager', 'Premium lager', 'beer', 568, 5.0], ['pilsner', 'Pilsner', 'beer', 568, 4.8],
+        ['bottled_lager', 'Bottled lager', 'beer', 330, 5.0], ['ipa', 'IPA', 'beer', 568, 6.0], ['pale_ale', 'Pale ale', 'beer', 568, 4.5],
+        ['bitter', 'Bitter', 'beer', 568, 3.8], ['stout', 'Stout', 'beer', 568, 4.2], ['porter', 'Porter', 'beer', 568, 5.0],
+        ['wheat_beer', 'Wheat beer', 'beer', 500, 5.2], ['kolsch', 'Kölsch', 'beer', 200, 4.8], ['belgian_blonde', 'Belgian blonde', 'beer', 330, 6.5],
+        ['belgian_tripel', 'Belgian tripel', 'beer', 330, 8.5], ['sour_beer', 'Sour beer', 'beer', 330, 4.5]
+      ]],
+      ['Cider', [
+        ['cider', 'Cider', 'beer', 568, 4.5], ['dry_cider', 'Dry cider', 'beer', 568, 5.5], ['strong_cider', 'Strong cider', 'beer', 500, 7.5],
+        ['fruit_cider', 'Fruit cider', 'beer', 500, 4.0], ['perry', 'Perry (pear cider)', 'beer', 500, 5.0]
+      ]],
+      ['Wine', [
+        ['red_wine', 'Red wine', 'wine', 175, 13.5], ['white_wine', 'White wine', 'wine', 175, 12.5], ['rose', 'Rosé', 'wine', 175, 12.0],
+        ['prosecco', 'Prosecco', 'wine', 125, 11.0], ['champagne', 'Champagne', 'wine', 125, 12.0], ['cava', 'Cava', 'wine', 125, 11.5],
+        ['port', 'Port', 'wine', 50, 20], ['sherry', 'Sherry', 'wine', 50, 17], ['vermouth', 'Vermouth', 'wine', 50, 16],
+        ['mulled_wine', 'Mulled wine', 'wine', 200, 9], ['sangria', 'Sangria', 'wine', 250, 7]
+      ]],
+      ['Spirits', [
+        ['vodka', 'Vodka', 'shot', 25, 37.5], ['gin', 'Gin', 'shot', 25, 40], ['white_rum', 'White rum', 'shot', 25, 37.5],
+        ['spiced_rum', 'Spiced rum', 'shot', 25, 35], ['scotch_whisky', 'Scotch whisky', 'shot', 25, 40], ['bourbon', 'Bourbon', 'shot', 25, 40],
+        ['tequila', 'Tequila', 'shot', 25, 38], ['brandy_cognac', 'Brandy / cognac', 'shot', 25, 40], ['herbal_liqueur', 'Herbal liqueur', 'shot', 25, 35],
+        ['sambuca', 'Sambuca', 'shot', 25, 38], ['ouzo', 'Ouzo', 'shot', 25, 40], ['aquavit', 'Aquavit', 'shot', 25, 40],
+        ['fruit_schnapps', 'Fruit schnapps', 'shot', 25, 40], ['limoncello', 'Limoncello', 'shot', 25, 30], ['amaretto', 'Amaretto', 'shot', 25, 28],
+        ['coffee_liqueur', 'Coffee liqueur', 'shot', 25, 20], ['cream_liqueur', 'Cream liqueur', 'shot', 50, 17]
+      ]],
+      ['Cocktails', [
+        ['aperol_spritz', 'Aperol Spritz', 'cocktail', 200, 8.5], ['hugo', 'Hugo', 'cocktail', 180, 6], ['mojito', 'Mojito', 'cocktail', 220, 8],
+        ['margarita', 'Margarita', 'cocktail', 120, 22], ['negroni', 'Negroni', 'cocktail', 110, 22], ['old_fashioned', 'Old Fashioned', 'cocktail', 70, 26],
+        ['espresso_martini', 'Espresso Martini', 'cocktail', 130, 19], ['passion_fruit_martini', 'Passion fruit martini', 'cocktail', 190, 14], ['cosmopolitan', 'Cosmopolitan', 'cocktail', 125, 18],
+        ['daiquiri', 'Daiquiri', 'cocktail', 110, 22], ['dry_martini', 'Dry Martini', 'cocktail', 90, 28], ['pina_colada', 'Piña Colada', 'cocktail', 200, 10],
+        ['long_island_iced_tea', 'Long Island Iced Tea', 'cocktail', 240, 13], ['moscow_mule', 'Moscow Mule', 'cocktail', 200, 9], ['sex_on_the_beach', 'Sex on the Beach', 'cocktail', 160, 12],
+        ['caipirinha', 'Caipirinha', 'cocktail', 120, 20], ['bloody_mary', 'Bloody Mary', 'cocktail', 170, 11], ['whisky_sour', 'Whisky Sour', 'cocktail', 130, 14],
+        ['bellini', 'Bellini', 'cocktail', 150, 7]
+      ]],
+      ['Mixed', [
+        ['gin_tonic', 'Gin & tonic', 'mixed', 200, 5], ['vodka_coke', 'Vodka & coke', 'mixed', 200, 4.7], ['rum_coke', 'Rum & coke', 'mixed', 200, 4.7],
+        ['whisky_coke', 'Whisky & coke', 'mixed', 200, 5], ['vodka_energy', 'Vodka & energy drink', 'mixed', 275, 3.4], ['pimms_lemonade', 'Pimm\'s & lemonade', 'mixed', 200, 6], ['wine_spritzer', 'Wine spritzer', 'wine', 250, 6],
+        ['shandy', 'Shandy', 'beer', 568, 2], ['radler', 'Radler', 'beer', 500, 2.5], ['snakebite', 'Snakebite', 'beer', 568, 4.5],
+        ['hard_seltzer', 'Hard seltzer', 'mixed', 330, 4.5], ['alcopop_rtd', 'Alcopop / RTD', 'mixed', 275, 4]
+      ]]
+    ].reduce((all, g) => all.concat(g[1].map((r) => ({ k: r[0], name: r[1], group: g[0], base: r[2], ml: r[3], abv: r[4] }))), []);
+    // Calm safety tip shown with drinks that need one (caffeine can mask how drunk you feel).
+    const CAT_TIP = { vodka_energy: 'Caffeine can hide how drunk you feel' };
+    const catDefs = CATALOG.map((c) => {
+      const b = dtDefs.find((d) => d.k === c.base);
+      return { k: c.k, label: c.name, one: b.one, many: b.many, btn: c.name, cat: true, tip: CAT_TIP[c.k] || '', group: c.group, base: c.base, ml: c.ml, abv: c.abv };
+    });
+    const allDefs = dtDefs.concat(catDefs);
+    const defByK = {};
+    allDefs.forEach((d) => { defByK[d.k] = d; });
+    // Base type for any drink key: a base key is itself, a catalogue drink uses its base, anything unknown counts as Other.
+    const baseOf = (k) => (defByK[k] ? (defByK[k].base || k) : 'mixed');
     // Drink sizes (Settings > Drink sizes): volume in ml and strength in % for each type.
     const sizeDefaults = { shot: { ml: 30, abv: 40 }, wine: { ml: 150, abv: 12 }, beer: { ml: 330, abv: 5 }, cocktail: { ml: 200, abv: 15 }, mixed: { ml: 250, abv: 5 } };
-    const sizeOf = (k) => Object.assign({}, sizeDefaults[k] || sizeDefaults.mixed, (s.sizes || {})[k] || {});
+    const sizeOf = (k) => {
+      const c = defByK[k];
+      const base = sizeDefaults[k] || (c && c.cat ? { ml: c.ml, abv: c.abv } : sizeDefaults[baseOf(k)]);
+      return Object.assign({}, base, (s.sizes || {})[k] || {});
+    };
     const oz = s.units === 'oz';
     const volText = (ml) => oz ? (Math.round(ml / 29.574 * 10) / 10) + ' fl oz' : Math.round(ml) + ' ml';
     const sel = (s.drinkSel && s.drinkSel.length) ? s.drinkSel : ['shot'];
@@ -3390,31 +3561,23 @@ class Component extends DCLogic {
       if (e.kind !== 'drink') return 0;
       const k = e.type || sel[0];
       const z = sizeOf(k);
-      return z.ml * z.abv / 100 * 0.789 * 7 + z.ml * (CARB[k] === undefined ? 0.12 : CARB[k]);
+      return z.ml * z.abv / 100 * 0.789 * 7 + z.ml * CARB[baseOf(k)];
     };
     const nightKcal = (n) => n.entries.reduce((a, e) => a + kcalOf(e), 0);
     const kcalText = (v) => Math.round(v).toLocaleString('en-GB') + ' kcal';
-    const selDefs = dtDefs.filter((d) => sel.indexOf(d.k) !== -1);
+    const selFound = allDefs.filter((d) => sel.indexOf(d.k) !== -1);
+    const selDefs = selFound.length ? selFound : [dtDefs[0]];
     const cur = selDefs.find((d) => d.k === s.currentType) || selDefs[0];
-    const typeOf = (k) => dtDefs.find((d) => d.k === k);
+    const typeOf = (k) => defByK[k] || { k: k, label: 'Drink', one: 'drink', many: 'drinks', btn: 'Drink', size: '' };
     const single = selDefs.length === 1;
     const nounMany = single ? selDefs[0].many : 'drinks';
-    const drinkTypes = dtDefs.map((d, i) => {
-      const on = sel.indexOf(d.k) !== -1;
-      return {
-        label: d.label,
-        size: d.size,
-        on: on,
-        checked: on ? 'true' : 'false',
-        ring: on ? '#6EE7C1' : '#4A4A4E',
-        fill: on ? '#6EE7C1' : 'transparent',
-        divider: i === 0 ? 'transparent' : '#353538',
-        pick: () => {
-          if (on && sel.length === 1) return; // keep at least one
-          this.setState({ drinkSel: on ? sel.filter((k) => k !== d.k) : sel.concat([d.k]) });
-        }
-      };
-    });
+    // Short line under a drink's name: its size and strength. Cocktails are marked as rough.
+    const drinkSub = (d) => {
+      const z = sizeOf(d.k);
+      return volText(z.ml) + ' · ' + (d.group === 'Cocktails' ? 'about ' : '') + z.abv + '%' + (d.tip ? ' · ' + d.tip : '');
+    };
+    // The plan's drink list: the catalogue drinks the person picked, plus the five base types.
+    const ownDefs = catDefs.filter((d) => sel.indexOf(d.k) !== -1).concat(dtDefs);
     const setSize = (k, patch) => {
       const cur = sizeOf(k);
       const next = Object.assign({}, cur, patch);
@@ -3422,18 +3585,21 @@ class Component extends DCLogic {
       next.abv = Math.max(0.5, Math.min(60, Math.round(next.abv * 10) / 10));
       this.setState({ sizes: Object.assign({}, s.sizes || {}, { [k]: next }) });
     };
-    // The sizes people actually get served, smallest to biggest. − and + step through these.
-    const SERVES = {
-      shot: [[25, 'UK single'], [30, 'Single'], [35, 'Large single'], [44, 'US shot · 1.5 oz'], [50, 'Double'], [60, 'Large double']],
-      wine: [[100, 'Small pour'], [125, 'Small glass'], [150, 'Standard glass'], [175, 'Medium glass'], [250, 'Large glass']],
-      beer: [[250, 'Small glass'], [284, 'Half pint'], [330, 'Bottle'], [355, 'Can · 12 oz'], [440, 'Tall can'], [473, 'US pint · 16 oz'], [500, 'Large can'], [568, 'Pint'], [1000, 'Stein · 1 litre']],
-      cocktail: [[90, 'Short, like a martini'], [120, 'Small'], [150, 'Standard'], [200, 'Tall'], [250, 'Large'], [300, 'Very large']],
-      mixed: [[150, 'Small'], [200, 'Highball'], [250, 'Standard'], [330, 'Bottle'], [440, 'Tall can'], [500, 'Large']]
+    // Preset sizes people actually get served (exact ml). Tapping one sets the size; − and + fine-tune.
+    const PRESETS = {
+      shot: [[25, 'Single'], [30, ''], [35, 'Large single'], [50, 'Double']],
+      wine: [[125, ''], [150, ''], [175, ''], [250, '']],
+      beer: [[284, 'Half pint'], [330, 'Bottle'], [500, ''], [568, 'Pint']],
+      cocktail: [[100, 'Short'], [150, ''], [200, 'Tall'], [300, '']],
+      mixed: [[200, ''], [250, ''], [330, ''], [440, 'Can']]
     };
-    const serveStep = (k, ml, dir) => {
-      const list = (SERVES[k] || SERVES.mixed).map((x) => x[0]);
-      if (dir > 0) { const up = list.find((v) => v > ml); return up == null ? ml : up; }
-      const down = list.slice().reverse().find((v) => v < ml); return down == null ? ml : down;
+    // Glass picture for each type: capacity (ml at the brim), liquid area in px (top and bottom), size range and − / + step.
+    const GLASS = {
+      shot: { cap: 60, top: 70, bottom: 162, min: 10, max: 100, step: 5, name: 'Shot glass', noun: 'Shot' },
+      wine: { cap: 300, top: 20, bottom: 100, min: 50, max: 750, step: 25, name: 'Wine glass', noun: 'Glass of wine' },
+      beer: { cap: 600, top: 16, bottom: 180, min: 100, max: 1000, step: 25, name: 'Beer glass', noun: 'Beer' },
+      cocktail: { cap: 300, top: 40, bottom: 104, min: 50, max: 500, step: 25, name: 'Cocktail glass', noun: 'Cocktail' },
+      mixed: { cap: 500, top: 20, bottom: 180, min: 100, max: 750, step: 25, name: 'Tall glass', noun: 'Drink' }
     };
     // Typical strengths (% alcohol) for each drink type, weakest to strongest. − and + step through these.
     const STRENGTHS = {
@@ -3447,34 +3613,109 @@ class Component extends DCLogic {
       if (dir > 0) { const up = list.find((x) => x > v + 0.001); return up == null ? v : up; }
       const down = list.slice().reverse().find((x) => x < v - 0.001); return down == null ? v : down;
     };
-    const serveName = (k, ml) => { const hit = (SERVES[k] || SERVES.mixed).find((x) => x[0] === Math.round(ml)); return hit ? hit[1] : 'Your size'; };
-    const sizeRows = selDefs.map((d) => {
+    const sizeDef = defByK[s.sizeTab] || selDefs[0];
+    // One searchable drinks list, in groups with headers. Search ignores case and accents (kolsch finds Kölsch).
+    const GROUPS = ['Beer', 'Cider', 'Wine', 'Spirits', 'Cocktails', 'Mixed'];
+    const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    // Grouped list: each group has a header button that opens or closes it (closed by default).
+    // Groups named in 'fixed' are always open with a plain header. Searching shows every match in one flat list.
+    const groupRows = (query, sections, open, toggle, row, fixed) => {
+      const q = norm(query);
+      const out = [];
+      const base = { isHead: false, isToggle: false, isRow: false, head: '', count: 0, expanded: 'false', rot: '0deg', toggle: null };
+      if (q) {
+        sections.forEach((sec) => sec[1].filter((d) => norm(d.label).indexOf(q) !== -1).forEach((d) => out.push(Object.assign({}, base, { isRow: true }, row(d)))));
+        return out;
+      }
+      sections.forEach((sec) => {
+        if (!sec[1].length) return;
+        const isFixed = (fixed || []).indexOf(sec[0]) !== -1;
+        const on = isFixed || open.indexOf(sec[0]) !== -1;
+        out.push(Object.assign({}, base, isFixed ? { isHead: true, head: sec[0] } : {
+          isToggle: true, head: sec[0], count: sec[1].length, expanded: on ? 'true' : 'false', rot: on ? '180deg' : '0deg',
+          aria: sec[0] + ', ' + sec[1].length + ' drinks', toggle: () => toggle(on ? open.filter((g) => g !== sec[0]) : open.concat([sec[0]]))
+        }));
+        if (on) sec[1].forEach((d) => out.push(Object.assign({}, base, { isRow: true }, row(d))));
+      });
+      return out;
+    };
+    const catSections = (skip) => GROUPS.map((g) => [g, catDefs.filter((c) => c.group === g && skip.indexOf(c.k) === -1)]);
+    // Settings > My drinks: your drinks in the order you added them (the first base type if none are picked yet).
+    const myDefs = (() => { const l = sel.map((k) => defByK[k]).filter(Boolean); return l.length ? l : selDefs; })();
+    const myDrinks = myDefs.map((d, i) => {
       const z = sizeOf(d.k);
-      const list = (SERVES[d.k] || SERVES.mixed).map((x) => x[0]);
-      const abvList = STRENGTHS[d.k] || STRENGTHS.mixed;
+      const sub = volText(z.ml) + ' · ' + (d.group === 'Cocktails' ? 'about ' : '') + z.abv + '%';
+      return { name: d.label, sub: sub, hasTip: !!d.tip, tip: d.tip, divider: i === 0 ? 'transparent' : '#353538',
+        aria: d.label + ', ' + sub + (d.tip ? '. ' + d.tip : '') + '. Edit size and strength',
+        open: () => this.setState({ sizeTab: d.k, drinkEdit: true }) };
+    });
+    // Add a drink: the catalogue in closed groups, then any base type not added yet. Added drinks can't be added twice.
+    const myKeys = myDefs.map((d) => d.k);
+    const addQuery = s.addSearch || '';
+    const addRows = groupRows(addQuery, catSections([]).concat([['General', dtDefs.filter((t) => myKeys.indexOf(t.k) === -1)]]), s.addGroups || [],
+      (g) => this.setState({ addGroups: g }), (d) => {
+        const added = myKeys.indexOf(d.k) !== -1;
+        const sub = drinkSub(d);
+        return { name: d.label, sub: added ? 'Added' : sub, added: added, notAdded: !added, disabled: added ? 'true' : 'false', fg: added ? '#7A7A80' : '#FFFFFF',
+          aria: d.label + ', ' + (added ? 'already in your drinks' : sub),
+          pick: () => { if (added) return; this.setState({ drinkSel: myKeys.concat([d.k]), addOpen: false, addSearch: '', addGroups: [], drinkEdit: false }); } };
+      });
+    const sz = (() => {
+      const d = sizeDef;
+      const k = baseOf(d.k);
+      const g = GLASS[k];
+      const z = sizeOf(d.k);
+      const ml = Math.round(z.ml);
+      const abvList = STRENGTHS[k];
+      const presets = PRESETS[k];
+      const hit = presets.find((p) => p[0] === ml);
+      const name = hit ? (hit[1] || g.noun) : (d.cat && ml === d.ml ? 'Typical size' : 'Your size');
+      // Only clamp to the range when the person taps, so an older saved size is never changed by itself.
+      const stepVol = (dir) => setSize(d.k, { ml: Math.max(g.min, Math.min(g.max, ml + dir * g.step)) });
       return {
-        name: d.label,
-        vol: volText(z.ml),
-        volName: serveName(d.k, z.ml),
-        volLessOff: z.ml <= list[0] ? '0.35' : '1',
-        volMoreOff: z.ml >= list[list.length - 1] ? '0.35' : '1',
-        abvLessOff: z.abv <= abvList[0] ? '0.35' : '1',
-        abvMoreOff: z.abv >= abvList[abvList.length - 1] ? '0.35' : '1',
+        label: d.label,
+        canRemove: myDefs.length > 1,
+        // Removing a drink keeps its saved size, so past nights still show the right amounts.
+        remove: () => {
+          const next = myDefs.filter((x) => x.k !== d.k);
+          if (!next.length) return;
+          this.setState({ drinkSel: next.map((x) => x.k), currentType: next.some((x) => x.k === s.currentType) ? s.currentType : next[0].k, sizeTab: next[0].k, drinkEdit: false });
+        },
+        approx: d.group === 'Cocktails',
+        hasTip: !!d.tip,
+        isShot: k === 'shot', isWine: k === 'wine', isBeer: k === 'beer', isCocktail: k === 'cocktail', isMixed: k === 'mixed',
+        fill: Math.round(Math.min(1, ml / g.cap) * (g.bottom - g.top)) + 'px',
+        glassAria: g.name + ', ' + volText(ml),
+        vol: volText(ml),
+        volName: name,
         abv: z.abv + '%',
         alc: volText(z.ml * z.abv / 100),
-        volLessLabel: 'Smaller ' + d.one,
-        volMoreLabel: 'Bigger ' + d.one,
-        abvLessLabel: 'Weaker ' + d.one,
-        abvMoreLabel: 'Stronger ' + d.one,
-        volLess: () => setSize(d.k, { ml: serveStep(d.k, z.ml, -1) }),
-        volMore: () => setSize(d.k, { ml: serveStep(d.k, z.ml, 1) }),
+        chips: presets.map((p) => {
+          const on = p[0] === ml;
+          return {
+            vol: volText(p[0]), label: p[1], hasLabel: !!p[1],
+            aria: volText(p[0]) + (p[1] ? ', ' + p[1] : '') + ' ' + d.one,
+            pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : '#353538', fg: on ? '#1A1A1C' : '#FFFFFF', sub: on ? '#1A1A1C' : '#9A9AA0',
+            pick: () => setSize(d.k, { ml: p[0] })
+          };
+        }),
+        volLessOff: ml <= g.min ? '0.35' : '1',
+        volMoreOff: ml >= g.max ? '0.35' : '1',
+        abvLessOff: z.abv <= abvList[0] ? '0.35' : '1',
+        abvMoreOff: z.abv >= abvList[abvList.length - 1] ? '0.35' : '1',
+        volLessLabel: 'Smaller ' + (d.cat ? d.label : d.one),
+        volMoreLabel: 'Bigger ' + (d.cat ? d.label : d.one),
+        abvLessLabel: 'Weaker ' + (d.cat ? d.label : d.one),
+        abvMoreLabel: 'Stronger ' + (d.cat ? d.label : d.one),
+        volLess: () => stepVol(-1),
+        volMore: () => stepVol(1),
         abvLess: () => setSize(d.k, { abv: listStep(abvList, z.abv, -1) }),
         abvMore: () => setSize(d.k, { abv: listStep(abvList, z.abv, 1) })
       };
-    });
-    const unitOptions = [['ml', 'Millilitres (ml)'], ['oz', 'Fluid ounces (oz)']].map((u) => {
-      const on = (s.units || 'ml') === u[0];
-      return { label: u[1], pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : 'transparent', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ units: u[0] }) };
+    })();
+    const unitOptions = [['ml', 'ml', 'Millilitres'], ['oz', 'fl oz', 'Fluid ounces']].map((u) => {
+      const on = (oz ? 'oz' : 'ml') === u[0];
+      return { label: u[1], aria: u[2], checked: on ? 'true' : 'false', bg: on ? '#6EE7C1' : 'transparent', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ units: u[0] }) };
     });
     const typeMenuItems = selDefs.map((d, i) => ({
       label: d.label,
@@ -4151,7 +4392,7 @@ class Component extends DCLogic {
         title = cur.btn + ' logged';
         sub = count <= s.plan ? count + ' of ' + s.plan + ' tonight' + (count % (s.waterEvery || 2) === 0 ? ' · water next' : '') : 'That\'s ' + (count - s.plan) + ' over your plan. Water next?';
       }
-      if (!silent) this.playAnim(kind === 'water' ? 'water' : cur.k, title, sub);
+      if (!silent) this.playAnim(kind === 'water' ? 'water' : baseOf(cur.k), title, sub);
       return { entry: entry, count: count };
     };
     // Live Activity / Dynamic Island: log, then show "Beer logged · 3 of 5" with Undo for 3 seconds.
@@ -4292,8 +4533,9 @@ class Component extends DCLogic {
       : Math.floor(durMins / 60) + ' h ' + pad(durMins % 60) + ' min';
 
     // Settings: a list of sections, each opening its own page.
-    const sp = s.settingsPage;
-    const goTo = (page) => () => this.setState({ settingsPage: page });
+    // Older saved pages (Drink type, Drink sizes) now open My drinks.
+    const sp = s.settingsPage === 'sizes' || s.settingsPage === 'drinktype' ? 'mydrinks' : s.settingsPage;
+    const goTo = (page) => () => this.setState({ settingsPage: page, drinkEdit: false, addOpen: false, addSearch: '', addGroups: [] });
     const toggleDefs = [
       ['remWater', 'Water reminders', 'Follows your water habit in Pace plan'],
       ['remNext', 'Pace timer done', 'When your pace timer ends'],
@@ -4321,9 +4563,9 @@ class Component extends DCLogic {
       { title: 'Your plan', rows: [
         row('Pace plan', 'Limit ' + (s.usualPlan || 4), 'M7 3h10l-1.5 17h-7zM7.5 8h9', '#6EE7C1', 'plan'),
         row('Quick start', '3 presets', 'M13 2L4 14h7l-1 8 9-12h-7z', '#FFC56B', 'quick'),
-        row('Drink type', single ? selDefs[0].label : selDefs.length + ' types', 'M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v8M8.500 21h7', '#B9A4FF', 'drinktype'),
-        row('Drink sizes', oz ? 'fl oz' : 'ml', 'M7 3h10M8 3v4l-2 4v10h12V11l-2-4V3M6 14h12', '#F5A3D3', 'sizes'),
+        row('My drinks', myDefs.length === 1 ? myDefs[0].label : myDefs.length + ' drinks', 'M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v8M8.500 21h7', '#B9A4FF', 'mydrinks'),
         row('Reminders', remindersOnCount + ' on', 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4', '#5CC8F5', 'reminders')] },
+      { title: 'Display', hasUnits: true, rows: [] },
       { title: 'Safety', rows: [
         row('Emergency and safety', '', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', '#FF9B8F', 'safety')] },
       { title: 'Privacy and legal', rows: [
@@ -4331,8 +4573,8 @@ class Component extends DCLogic {
         row('Data and privacy', '', 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4', '#B8B8BE', 'privacy'),
         row('About Pacey', '', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01', '#B8B8BE', 'about')] }
     ];
-    settingsGroups.forEach((g) => g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }));
-    const subTitles = { sizes: 'Drink sizes', quick: 'Quick start', drinktype: 'Drink type', profile: 'Profile', plan: 'Pace plan', reminders: 'Reminders', safety: 'Emergency and safety', privacy: 'Data and privacy', about: 'About Pacey', terms: 'Terms and conditions' };
+    settingsGroups.forEach((g) => { g.hasUnits = !!g.hasUnits; g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }); });
+    const subTitles = { mydrinks: 'My', quick: 'Quick start', profile: 'Profile', plan: 'Pace plan', reminders: 'Reminders', safety: 'Emergency and safety', privacy: 'Data and privacy', about: 'About Pacey', terms: 'Terms and conditions' };
 
     hours.forEach((h, i) => {
       h.lineTop = i === 0 ? '50%' : '-1px';
@@ -4374,11 +4616,11 @@ class Component extends DCLogic {
       const had = i < vDrinks;
       const kind = had ? (vDrinkList[i].type || sel[0]) : null;
       planDots.push({
-        icon: DRINK_ICON[had ? kind : ((vDrinkList[0] && vDrinkList[0].type) || sel[0])] || DRINK_ICON.mixed,
+        icon: DRINK_ICON[baseOf(had ? kind : ((vDrinkList[0] && vDrinkList[0].type) || sel[0]))],
         bg: had ? (i < view.plan ? '#2FAE86' : '#FF8A3D') : 'transparent',
         fg: had ? '#1A1A1C' : '#4A4A4E',
         ring: had ? '0 transparent' : '2px #353538',
-        aria: had ? 'Drink ' + (i + 1) + ': ' + ((dtDefs.find((d) => d.k === kind) || {}).btn || 'Drink') + (i < view.plan ? '' : ', over plan') : 'Planned drink not had'
+        aria: had ? 'Drink ' + (i + 1) + ': ' + typeOf(kind).btn + (i < view.plan ? '' : ', over plan') : 'Planned drink not had'
       });
     }
 
@@ -4394,7 +4636,7 @@ class Component extends DCLogic {
         const had = i < lDrinks.length;
         const k = had ? (lDrinks[i].type || sel[0]) : ((lDrinks[0] && lDrinks[0].type) || sel[0]);
         dots.push({
-          icon: DRINK_ICON[k] || DRINK_ICON.mixed,
+          icon: DRINK_ICON[baseOf(k)],
           bg: had ? (i < ln.plan ? '#2FAE86' : '#FF8A3D') : 'transparent',
           fg: had ? '#1A1A1C' : '#4A4A4E',
           ring: had ? '0 transparent' : '2px #353538'
@@ -4443,7 +4685,7 @@ class Component extends DCLogic {
       { plain: 'What matters most', accent: 'on a night out?', hint: 'Pick the one that fits you best.', options: [
         ['Staying sharp', 'I want to feel fully in control'], ['Feeling fine tomorrow', 'A good night without the rough morning'], ['Just keeping track', 'I want to see my pace']] },
       { plain: 'What do you', accent: 'usually drink?', hint: 'Pick as many as you like. You can change this any time.', multi: true,
-        options: dtDefs.map((d) => [d.label, d.size]) }
+        options: [] }
     ];
     const q = questions[s.qIdx];
     // Real sign-in (laptop app with Supabase settings) or the pretend one (prototype).
@@ -4470,14 +4712,14 @@ class Component extends DCLogic {
     const ans = s.answers.length < questions.length ? s.answers.concat([null]) : s.answers;
     const quizSel = s.quizDrinks || [];
     const finishQuiz = (extra) => this.setState(Object.assign({ screen: 'result', accountStep: 'choose' }, extra));
-    const qOptions = q.multi ? q.options.map((o, i) => {
-      const k = dtDefs[i].k;
-      const on = quizSel.indexOf(k) !== -1;
-      return {
-        label: o[0], sub: o[1], ring: on ? '#6EE7C1' : '#262628',
-        pick: () => this.setState({ quizDrinks: on ? quizSel.filter((x) => x !== k) : quizSel.concat([k]) })
-      };
-    }) : q.options.map((o, i) => ({
+    // Drinks question: the same searchable, grouped list as Drink sizes. Pick as many as you like.
+    const quizRows = q.multi ? groupRows(s.quizSearch, [['General', dtDefs]].concat(catSections([])), s.quizGroups || [], (g) => this.setState({ quizGroups: g }), (d) => {
+      const on = quizSel.indexOf(d.k) !== -1;
+      const sub = d.cat ? drinkSub(d) : d.size;
+      return { name: d.label, sub: sub, aria: d.label + ', ' + sub, checked: on ? 'true' : 'false', tick: on ? '1' : '0', weight: on ? '700' : '500',
+        pick: () => this.setState({ quizDrinks: on ? quizSel.filter((x) => x !== d.k) : quizSel.concat([d.k]) }) };
+    }, ['General']) : [];
+    const qOptions = q.options.map((o, i) => ({
       label: o[0],
       sub: o[1],
       ring: ans[s.qIdx] === i ? '#6EE7C1' : '#262628',
@@ -4501,7 +4743,7 @@ class Component extends DCLogic {
 
     // Every page opens at the top: when the screen (or a sub-page or view inside it) changes,
     // scroll the page areas back up. The time wheels are left alone.
-    const scrollKey = [s.screen, s.settingsPage || '', nv, showLastNight ? 'last' : '', s.viewIdx, s.active ? 'on' : ''].join('|');
+    const scrollKey = [s.screen, s.settingsPage || '', s.drinkEdit ? 'edit' : '', nv, showLastNight ? 'last' : '', s.viewIdx, s.active ? 'on' : ''].join('|');
     if (this._scrollKey !== undefined && this._scrollKey !== scrollKey && typeof document !== 'undefined') {
       const reset = () => { document.querySelectorAll('div[style*="overflow-y: auto"]').forEach((el) => { el.scrollTop = 0; }); };
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reset); else setTimeout(reset, 0);
@@ -4733,10 +4975,19 @@ class Component extends DCLogic {
       qNum: s.qIdx + 1,
       qTotal: questions.length,
       qMulti: !!q.multi,
+      qSingle: !q.multi,
       quizDoneDisabled: quizSel.length ? 'false' : 'true',
       quizDoneBg: quizSel.length ? '#6EE7C1' : '#353538',
       quizDoneFg: quizSel.length ? '#1A1A1C' : '#7A7A80',
-      quizDone: () => { if (quizSel.length) finishQuiz({ drinkSel: dtDefs.filter((d) => quizSel.indexOf(d.k) !== -1).map((d) => d.k), currentType: dtDefs.find((d) => quizSel.indexOf(d.k) !== -1).k }); },
+      quizDone: () => {
+        const picked = allDefs.filter((d) => quizSel.indexOf(d.k) !== -1).map((d) => d.k);
+        if (picked.length) finishQuiz({ drinkSel: picked, currentType: picked[0], quizSearch: '' });
+      },
+      quizRows: quizRows,
+      quizEmpty: q.multi && !quizRows.length,
+      quizSearch: s.quizSearch || '',
+      setQuizSearch: (e) => this.setState({ quizSearch: e.target.value }),
+      quizPicked: quizSel.length ? quizSel.length + ' picked' : 'None picked yet',
       quizSkip: () => finishQuiz({}),
       // Practice run
       isTryIt: s.screen === 'tryit',
@@ -4749,7 +5000,7 @@ class Component extends DCLogic {
       tryStep: !(s.tryDrinks) ? 'Tap + ' + cur.btn + ' to log a drink. Watch your glass fill.' : !(s.tryWater) ? 'Pacey times your next one. Now tap + Water: a water between drinks keeps you on pace.' : 'That\'s all it takes. During a real night, Need help? is always one tap away.',
       tryDrinkRing: !(s.tryDrinks) ? '3px solid #FFFFFF' : 'none',
       tryWaterRing: (s.tryDrinks && !s.tryWater) ? '3px solid #5CC8F5' : 'none',
-      tryAddDrink: () => { this.setState({ tryDrinks: (s.tryDrinks || 0) + 1 }); this.playAnim(cur.k, 'Practice ' + cur.btn.toLowerCase() + ' logged', 'This is how logging feels'); },
+      tryAddDrink: () => { this.setState({ tryDrinks: (s.tryDrinks || 0) + 1 }); this.playAnim(baseOf(cur.k), 'Practice ' + (cur.cat ? cur.btn : cur.btn.toLowerCase()) + ' logged', 'This is how logging feels'); },
       tryAddWater: () => { this.setState({ tryWater: (s.tryWater || 0) + 1 }); this.playAnim('water', 'Water logged', 'Nice. That\'s the habit'); },
       tryNextLabel: (s.tryDrinks && s.tryWater) ? 'Continue' : 'Skip practice',
       tryNextBg: (s.tryDrinks && s.tryWater) ? '#6EE7C1' : 'transparent',
@@ -4861,12 +5112,12 @@ class Component extends DCLogic {
       showRecommend: s.nights.length === 0 && !(dayDef && matchDef && matchDef[0] === dayDef[0]),
       recommendName: presetDefs[1][1],
       planNoun: cur.label,
-      planIcon: DRINK_ICON[cur.k] || DRINK_ICON.mixed,
+      planIcon: DRINK_ICON[baseOf(cur.k)],
       planDrinkAria: 'Drink for tonight: ' + cur.label + '. Change',
       planDrinkOpen: !!s.planDrinkOpen,
       openPlanDrink: () => this.setState({ planDrinkOpen: true }),
       closePlanDrink: () => this.setState({ planDrinkOpen: false }),
-      planDrinkOptions: dtDefs.map((d, i) => {
+      planDrinkOptions: ownDefs.map((d, i) => {
         const z = sizeOf(d.k);
         return {
           label: d.label,
@@ -5017,9 +5268,12 @@ class Component extends DCLogic {
       isSettingsMain: s.screen === 'settings' && !sp,
       isSettingsSub: s.screen === 'settings' && !!sp,
       settingsGroups: settingsGroups,
-      settingsBack: goTo(null),
+      // In a drink's size page, Back returns to the My drinks list first.
+      settingsBack: sp === 'mydrinks' && s.drinkEdit ? () => this.setState({ drinkEdit: false }) : goTo(null),
+      settingsBackLabel: sp === 'mydrinks' && s.drinkEdit ? 'My drinks' : 'Settings',
       goProfile: goTo('profile'),
       subTitle: subTitles[sp] || '',
+      subTitleMint: sp === 'mydrinks' ? ' drinks' : '',
       subProfile: sp === 'profile',
       subPlan: sp === 'plan',
       subReminders: sp === 'reminders',
@@ -5053,16 +5307,20 @@ class Component extends DCLogic {
       // Clears every saved night and what's worked out from them (Last night, the morning check-in, the limit suggestion).
       deleteNights: () => this.setState({ deleteNightsAsk: false, nightsDeleted: true, nights: [], viewIdx: 0, hourSel: null, morningAfter: false, suggestDismissed: null, signupSkipAt: s.signupSkipAt == null ? null : 0, recoveryFrom: null }),
       subAbout: sp === 'about',
-      subDrinkType: sp === 'drinktype',
       subQuick: sp === 'quick',
-      subSizes: sp === 'sizes',
-      sizeRows: sizeRows,
+      subMyList: sp === 'mydrinks' && !s.drinkEdit,
+      subMyEdit: sp === 'mydrinks' && !!s.drinkEdit,
+      myDrinks: myDrinks,
+      addOpen: !!s.addOpen,
+      openAdd: () => this.setState({ addOpen: true, addSearch: '', addGroups: [] }),
+      closeAdd: () => this.setState({ addOpen: false, addSearch: '' }),
+      addKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); this.setState({ addOpen: false, addSearch: '' }); } },
+      addSearch: addQuery,
+      setAddSearch: (e) => this.setState({ addSearch: e.target.value }),
+      addRows: addRows,
+      addEmpty: !addRows.length,
+      sz: sz,
       unitOptions: unitOptions,
-      ozChecked: oz ? 'true' : 'false',
-      ozBg: oz ? '#6EE7C1' : '#4A4A4E',
-      ozKnob: oz ? '27px' : '3px',
-      unitsSub: oz ? 'Sizes show in fl oz' : 'Sizes show in ml',
-      toggleUnits: () => this.setState({ units: oz ? 'ml' : 'oz' }),
       showAnim: !!s.anim,
       animShot: !!s.anim && s.anim.type === 'shot',
       animBeer: !!s.anim && s.anim.type === 'beer',
@@ -5078,17 +5336,19 @@ class Component extends DCLogic {
       volLabel: volText(totals(s.entries).vol),
       sumVol: volText(totals(vEntries).vol),
       sumAlc: volText(totals(vEntries).alc),
-      drinkTypes: drinkTypes,
       nounCap: nounMany.charAt(0).toUpperCase() + nounMany.slice(1),
       nounMany: nounMany,
       interval: interval,
       btnNoun: cur.btn,
+      // Longer drink names (e.g. Aperol Spritz) get a smaller size and can wrap onto two lines.
+      btnFont: cur.btn.length > 8 ? '18px' : '22px',
+      btnWrap: cur.btn.length > 8 ? 'normal' : 'nowrap',
       curOne: cur.one,
       typeMenuItems: typeMenuItems,
       typeMenuOpen: !!s.typeMenu,
       typeMenuExpanded: s.typeMenu ? 'true' : 'false',
       toggleTypeMenu: () => this.setState({ typeMenu: !s.typeMenu }),
-      editDrinkTypes: () => this.setState({ typeMenu: false, screen: 'settings', settingsPage: 'drinktype' }),
+      editDrinkTypes: () => this.setState({ typeMenu: false, screen: 'settings', settingsPage: 'mydrinks', drinkEdit: false, addOpen: false, addSearch: '', addGroups: [] }),
       waterFirstOpen: !!s.waterFirst,
       waterFirstWater: () => { this.setState({ waterFirst: false }); add('water')(); },
       waterFirstDrink: () => { this.setState({ waterFirst: false }); add('drink')(); },
@@ -5454,7 +5714,7 @@ class Component extends DCLogic {
       laToast: !!s.lockToast,
       laToastText: s.lockToast ? s.lockToast.text : '',
       laUndoAria: s.lockToast ? 'Undo: ' + s.lockToast.text : 'Undo',
-      laDrinkAria: 'Log a ' + cur.btn.toLowerCase(),
+      laDrinkAria: cur.cat ? 'Log one ' + cur.btn : 'Log a ' + cur.btn.toLowerCase(),
       laWaterAria: 'Log a water',
       laAddDrink: () => laLog('drink'),
       laAddWater: () => laLog('water'),
