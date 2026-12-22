@@ -270,7 +270,10 @@ button{font-family:Outfit,system-ui,sans-serif}
       <div style="font-size: 38px; font-weight: 800; line-height: 1.05; letter-spacing: -0.8px">A limit of <span style="color: #6EE7C1">{{suggestLabel}}</span></div>
       <div style="flex-shrink: 0; font-size: 15px; color: #B8B8BE; line-height: 1.45">{{builtAroundYou}}</div>
       <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">This is a limit, not a target, and you can lower it any night. It's an estimate from your answers, not medical advice.</div>
-      <div style="flex-grow: 1; min-height: 0"></div>
+      <div role="img" aria-label="{{glassAria}}" style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; overflow: hidden">
+        <svg viewBox="-4 -4 88 108" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 1 auto; min-height: 0; height: 100%; max-height: 240px; width: auto"><path d="M3 3L13.5 97H66.5L77 3" stroke="#FFFFFF" stroke-width="5" vector-effect="non-scaling-stroke"></path><path d="{{glassMarksD}}" stroke="#6EE7C1" stroke-width="4" vector-effect="non-scaling-stroke"></path></svg>
+        <div aria-hidden="true" style="flex-shrink: 0; font-size: 14px; font-weight: 600; color: #6EE7C1">{{glassCaption}}</div>
+      </div>
       <button onClick="{{acceptPlan}}" style="height: 62px; flex-shrink: 0; border-radius: 31px; border: none; background: #6EE7C1; color: #1A1A1C; font-size: 18px; font-weight: 700; cursor: pointer">Start with this plan</button>
       <div style="flex-shrink: 0; display: flex; justify-content: center; gap: 8px">
         <button onClick="{{openMakeIt}}" style="min-height: 44px; padding: 0 12px; border: none; background: none; color: #6EE7C1; font-size: 15px; font-weight: 700; cursor: pointer">Make it stick →</button>
@@ -4788,6 +4791,14 @@ class Component extends DCLogic {
       qHint: q.hint,
       qOptions: qOptions,
       suggestLabel: planChoice + (planChoice === 1 ? ' drink' : ' drinks'),
+      // Empty glass on the result screen: one mint mark per drink in the limit (a plan, not drinks had)
+      glassMarksD: Array.from({ length: planChoice }, (_, i) => {
+        const y = 97 - (i + 1) * (88 / (planChoice + 1));
+        const xl = 3 + (y - 3) * (10.5 / 94);
+        return 'M' + (xl + 7).toFixed(1) + ' ' + y.toFixed(1) + 'H' + (xl + 25).toFixed(1);
+      }).join(''),
+      glassCaption: 'One mark for each drink in your limit',
+      glassAria: 'A glass with ' + planChoice + (planChoice === 1 ? ' mark, one for the drink in your limit' : ' marks, one for each drink in your limit'),
       levelLabel: level,
       resultMessage: resultMessage,
       quizBack: () => this.setState(s.qIdx === 0 ? { screen: 'age' } : { qIdx: s.qIdx - 1 }),
