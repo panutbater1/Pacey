@@ -186,10 +186,43 @@
     }
   }
 
+  // ---------- iPhone app: lock screen (Live Activity) bridge. Only inside the iPhone app (ios/);
+  // in the laptop app and the browser there's no window.webkit.messageHandlers.pacey, so this does nothing.
+  const nativeLock = (() => {
+    try { return window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.pacey; } catch (e) { return null; }
+  })();
+  let lockSent = null;
+  let lockWasActive = null;
+  let lockApp = null;
+  function lockSync() {
+    const info = lockApp && lockApp.liveInfo;
+    if (!info) return;
+    const text = JSON.stringify(info);
+    if (text === lockSent) return;
+    lockSent = text;
+    // start / end when a night starts or ends; update for drinks, waters and undos. The first one after
+    // opening the app is "update" (or "end", so a lock screen left over from an old night goes away).
+    const type = !info.active ? 'end' : lockWasActive === false ? 'start' : 'update';
+    lockWasActive = info.active;
+    try { nativeLock.postMessage(Object.assign({ type: type }, info)); } catch (e) { /* ignore */ }
+  }
+  if (nativeLock) {
+    // Called by the iPhone app with the lock screen taps saved while Pacey was in the background.
+    // Returns true once they're handled, so the app can clear its queue.
+    window.paceyApplyLockActions = function (actions) {
+      if (!lockApp || typeof lockApp.lockApply !== 'function') return false;
+      lockApp.lockApply(actions);
+      return true;
+    };
+    // Sends the night to the lock screen again (after the app has applied the queued taps).
+    window.paceyLockResend = function () { lockSent = null; setTimeout(lockSync, 0); };
+  }
+
   class DCLogic extends React.Component {
     componentDidUpdate() { if (!DEMO) save(this.state); }
     render() {
       const vals = this.renderVals();
+      if (nativeLock) { lockApp = this; setTimeout(lockSync, 0); }
       return h(Fragment, null, ...renderNodes(TREE, vals));
     }
   }

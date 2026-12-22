@@ -2,9 +2,10 @@
 // Makes ios/Pacey.xcodeproj (and the app icon / launch colour in ios/Pacey/Assets.xcassets).
 //   node ios/make_project.js
 // The project is committed, so you only need this after changing the targets below.
-// Each target's code lives in a plain folder (Xcode 16+ "synchronized folder"): any file
-// dropped into ios/Pacey/ is in the app, no project edits needed.
-// Phase 2 (lock screen): add a widget extension target to TARGETS with its own folder.
+// Each target's code lives in plain folders (Xcode 16+ "synchronized folders"): any file
+// dropped into ios/Pacey/ is in the app, ios/PaceyWidget/ is the lock screen widget, and
+// ios/Shared/ is in both. No project edits needed for new files.
+// The signing Team is never written here: it lives in ios/Local.xcconfig (not in git), see README.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -72,16 +73,16 @@ const webScript = [
 const TARGETS = [
   {
     name: 'Pacey',
-    folder: 'Pacey',
+    folders: ['Pacey', 'Shared'],
     productType: 'com.apple.product-type.application',
     product: 'Pacey.app',
     fileType: 'wrapper.application',
     scripts: [{ name: 'Build web app', script: webScript }],
+    embeds: ['PaceyWidget'],
     settings: {
       ASSETCATALOG_COMPILER_APPICON_NAME: 'AppIcon',
       CODE_SIGN_STYLE: 'Automatic',
       CURRENT_PROJECT_VERSION: '1',
-      DEVELOPMENT_TEAM: '',
       ENABLE_PREVIEWS: 'YES',
       ENABLE_USER_SCRIPT_SANDBOXING: 'NO',
       GENERATE_INFOPLIST_FILE: 'YES',
@@ -102,6 +103,33 @@ const TARGETS = [
       SUPPORTED_PLATFORMS: 'iphoneos iphonesimulator',
       SUPPORTS_MACCATALYST: 'NO',
       SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: 'NO',
+      SWIFT_EMIT_LOC_STRINGS: 'YES',
+      SWIFT_VERSION: '5.0',
+      TARGETED_DEVICE_FAMILY: '1',
+    },
+  },
+  {
+    // The lock screen and Dynamic Island (Live Activity). Its buttons' intents run inside the app.
+    name: 'PaceyWidget',
+    folders: ['PaceyWidget', 'Shared'],
+    productType: 'com.apple.product-type.app-extension',
+    product: 'PaceyWidget.appex',
+    fileType: 'wrapper.app-extension',
+    settings: {
+      APPLICATION_EXTENSION_API_ONLY: 'YES',
+      CODE_SIGN_STYLE: 'Automatic',
+      CURRENT_PROJECT_VERSION: '1',
+      GENERATE_INFOPLIST_FILE: 'YES',
+      INFOPLIST_FILE: 'PaceyWidget-Info.plist',
+      INFOPLIST_KEY_CFBundleDisplayName: 'Pacey',
+      IPHONEOS_DEPLOYMENT_TARGET: '17.0',
+      LD_RUNPATH_SEARCH_PATHS: ['$(inherited)', '@executable_path/Frameworks', '@executable_path/../../Frameworks'],
+      MARKETING_VERSION: '1.0',
+      PRODUCT_BUNDLE_IDENTIFIER: '$(PACEY_BUNDLE_ID).widget',
+      PRODUCT_NAME: '$(TARGET_NAME)',
+      SKIP_INSTALL: 'YES',
+      SUPPORTED_PLATFORMS: 'iphoneos iphonesimulator',
+      SUPPORTS_MACCATALYST: 'NO',
       SWIFT_EMIT_LOC_STRINGS: 'YES',
       SWIFT_VERSION: '5.0',
       TARGETED_DEVICE_FAMILY: '1',
@@ -148,6 +176,7 @@ function makeProject() {
     products: id('products'),
     xcconfig: id('xcconfig'),
     infoPlist: id('infoPlist'),
+    widgetPlist: id('widgetPlist'),
     readme: id('readme'),
     projectConfigs: id('projectConfigs'),
   };
@@ -155,6 +184,7 @@ function makeProject() {
 
   o[ids.xcconfig] = { isa: 'PBXFileReference', lastKnownFileType: 'text.xcconfig', path: 'Pacey.xcconfig', sourceTree: '<group>' };
   o[ids.infoPlist] = { isa: 'PBXFileReference', lastKnownFileType: 'text.plist.xml', path: 'Pacey-Info.plist', sourceTree: '<group>' };
+  o[ids.widgetPlist] = { isa: 'PBXFileReference', lastKnownFileType: 'text.plist.xml', path: 'PaceyWidget-Info.plist', sourceTree: '<group>' };
   o[ids.readme] = { isa: 'PBXFileReference', lastKnownFileType: 'net.daringfireball.markdown', path: 'README.md', sourceTree: '<group>' };
 
   const targetIds = [];
@@ -162,14 +192,16 @@ function makeProject() {
   const folderGroups = [];
   for (const t of TARGETS) {
     const tid = id('target:' + t.name);
-    const group = id('group:' + t.folder);
+    const groups = t.folders.map((f) => id('group:' + f));
     const product = id('product:' + t.name);
     const configs = id('configs:' + t.name);
     targetIds.push(tid);
     productRefs.push(product);
-    folderGroups.push(group);
-
-    o[group] = { isa: 'PBXFileSystemSynchronizedRootGroup', path: t.folder, sourceTree: '<group>' };
+    t.folders.forEach((f, i) => {
+      if (o[groups[i]]) return; // a shared folder is listed once
+      folderGroups.push(groups[i]);
+      o[groups[i]] = { isa: 'PBXFileSystemSynchronizedRootGroup', path: f, sourceTree: '<group>' };
+    });
     o[product] = { isa: 'PBXFileReference', explicitFileType: t.fileType, includeInIndex: '0', path: t.product, sourceTree: 'BUILT_PRODUCTS_DIR' };
 
     const phases = [];
@@ -187,6 +219,26 @@ function makeProject() {
       };
       phases.push(sid);
     }
+    // Extensions inside the app (the lock screen widget), built first.
+    const dependencies = [];
+    if (t.embeds && t.embeds.length) {
+      const embed = id('embed:' + t.name);
+      const files = t.embeds.map((name) => {
+        const bf = id('buildFile:' + t.name + ':' + name);
+        o[bf] = { isa: 'PBXBuildFile', fileRef: id('product:' + name), settings: { ATTRIBUTES: ['RemoveHeadersOnCopy'] } };
+        const proxy = id('proxy:' + t.name + ':' + name);
+        o[proxy] = { isa: 'PBXContainerItemProxy', containerPortal: ids.project, proxyType: '1', remoteGlobalIDString: id('target:' + name), remoteInfo: name };
+        const dep = id('dependency:' + t.name + ':' + name);
+        o[dep] = { isa: 'PBXTargetDependency', target: id('target:' + name), targetProxy: proxy };
+        dependencies.push(dep);
+        return bf;
+      });
+      o[embed] = {
+        isa: 'PBXCopyFilesBuildPhase', buildActionMask: '2147483647', dstPath: '', dstSubfolderSpec: '13', files: files,
+        name: 'Embed Foundation Extensions', runOnlyForDeploymentPostprocessing: '0',
+      };
+      phases.push(embed);
+    }
 
     const cfgIds = configNames.map((c) => {
       const cid = id('config:' + t.name + ':' + c);
@@ -196,14 +248,14 @@ function makeProject() {
     o[configs] = { isa: 'XCConfigurationList', buildConfigurations: cfgIds, defaultConfigurationIsVisible: '0', defaultConfigurationName: 'Release' };
 
     o[tid] = {
-      isa: 'PBXNativeTarget', buildConfigurationList: configs, buildPhases: phases, buildRules: [], dependencies: [],
-      fileSystemSynchronizedGroups: [group], name: t.name, packageProductDependencies: [], productName: t.name,
+      isa: 'PBXNativeTarget', buildConfigurationList: configs, buildPhases: phases, buildRules: [], dependencies: dependencies,
+      fileSystemSynchronizedGroups: groups, name: t.name, packageProductDependencies: [], productName: t.name,
       productReference: product, productType: t.productType,
     };
   }
 
   o[ids.products] = { isa: 'PBXGroup', children: productRefs, name: 'Products', sourceTree: '<group>' };
-  o[ids.mainGroup] = { isa: 'PBXGroup', children: [ids.readme, ids.xcconfig, ids.infoPlist, ...folderGroups, ids.products], sourceTree: '<group>' };
+  o[ids.mainGroup] = { isa: 'PBXGroup', children: [ids.readme, ids.xcconfig, ids.infoPlist, ids.widgetPlist, ...folderGroups, ids.products], sourceTree: '<group>' };
 
   const projCfgIds = configNames.map((c) => {
     const cid = id('projectConfig:' + c);
@@ -300,6 +352,23 @@ function scheme(targetId, ids) {
 `;
 }
 
+// The signing Team: keep one already picked in Xcode by moving it into ios/Local.xcconfig (not in git),
+// so making the project again never loses it and both targets use the same Team.
+function keepTeam() {
+  const local = path.join(iosDir, 'Local.xcconfig');
+  if (fs.existsSync(local) && /DEVELOPMENT_TEAM = [A-Z0-9]{10}/.test(fs.readFileSync(local, 'utf8'))) return;
+  let team = '';
+  try {
+    const m = fs.readFileSync(path.join(projDir, 'project.pbxproj'), 'utf8').match(/DEVELOPMENT_TEAM = "?([A-Z0-9]{10})"?;/);
+    if (m) team = m[1];
+  } catch (e) { /* no project yet */ }
+  fs.writeFileSync(local, '// Your own settings, not in git. Your signing Team ID (Xcode › Settings › Accounts, or the\n' +
+    '// Signing & Capabilities tab). Both the app and the lock screen widget use it.\n' +
+    'DEVELOPMENT_TEAM = ' + team + '\n');
+  if (team) console.log('Kept your signing Team (' + team + ') in ios/Local.xcconfig');
+}
+
+keepTeam();
 writeAssets();
 const { text, ids, targetIds } = makeProject();
 fs.mkdirSync(path.join(projDir, 'xcshareddata', 'xcschemes'), { recursive: true });

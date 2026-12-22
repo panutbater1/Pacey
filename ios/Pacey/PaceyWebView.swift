@@ -23,6 +23,8 @@ struct PaceyWebView: UIViewRepresentable {
         """
         config.userContentController.addUserScript(
             WKUserScript(source: noZoom, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // The night's numbers for the lock screen (see runtime.js).
+        config.userContentController.add(WeakMessageHandler(context.coordinator), name: "pacey")
 
         let webView = WKWebView(frame: .zero, configuration: config)
         let dark = UIColor(red: 0x1A / 255.0, green: 0x1A / 255.0, blue: 0x1C / 255.0, alpha: 1)
@@ -35,6 +37,7 @@ struct PaceyWebView: UIViewRepresentable {
         webView.allowsLinkPreview = false
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
+        context.coordinator.webView = webView
         #if DEBUG
         if #available(iOS 16.4, *) { webView.isInspectable = true } // Safari › Develop menu, for testing
         #endif
@@ -45,7 +48,50 @@ struct PaceyWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     /// Keeps the app inside app://pacey. Phone calls, texts, maps and ride links open in the phone's own apps.
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    /// Also passes lock screen taps (saved while the app was in the background) to the page.
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+        weak var webView: WKWebView?
+        private var loaded = false
+        private var replaying = false
+
+        override init() {
+            super.init()
+            let center = NotificationCenter.default
+            center.addObserver(self, selector: #selector(replayLockTaps), name: UIApplication.didBecomeActiveNotification, object: nil)
+            center.addObserver(self, selector: #selector(replayLockTaps), name: .paceyLockQueue, object: nil)
+        }
+
+        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+            guard message.name == "pacey", let body = message.body as? [String: Any] else { return }
+            LiveActivityController.shared.handle(body)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            loaded = true
+            replayLockTaps()
+        }
+
+        /// Only while the app is open: in the background the lock screen keeps its "Logged" message and Undo.
+        @objc private func replayLockTaps() {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let webView = self.webView, self.loaded, !self.replaying,
+                      UIApplication.shared.applicationState == .active else { return }
+                let list = LockQueue.actions
+                guard !list.isEmpty,
+                      let data = try? JSONSerialization.data(withJSONObject: list),
+                      let json = String(data: data, encoding: .utf8) else { return }
+                self.replaying = true
+                webView.evaluateJavaScript("window.paceyApplyLockActions ? window.paceyApplyLockActions(\(json)) : false") { result, _ in
+                    self.replaying = false
+                    guard (result as? Bool) == true else { return } // page not ready: try again next time
+                    LockQueue.remove(first: list.count)
+                    LockQueue.lastLogged = nil
+                    webView.evaluateJavaScript("window.paceyLockResend && window.paceyLockResend()", completionHandler: nil)
+                    if !LockQueue.actions.isEmpty { self.replayLockTaps() }
+                }
+            }
+        }
+
         func webView(_ webView: WKWebView,
                      decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
@@ -70,11 +116,21 @@ struct PaceyWebView: UIViewRepresentable {
 
         // If the web content process is ended by iOS (low memory), reload instead of showing a blank screen.
         func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            loaded = false
             webView.load(URLRequest(url: PaceyWebView.startURL))
         }
 
         private func openOutside(_ url: URL) {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
+    }
+}
+
+/// WKUserContentController keeps its handlers alive; this stops it keeping the coordinator alive too.
+private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
+    weak var target: WKScriptMessageHandler?
+    init(_ target: WKScriptMessageHandler) { self.target = target }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        target?.userContentController(controller, didReceive: message)
     }
 }

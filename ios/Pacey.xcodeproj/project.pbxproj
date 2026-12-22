@@ -6,6 +6,42 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		604E895AB8CEA5C8415931D0 = {
+			isa = PBXBuildFile;
+			fileRef = 66CD8289BC0458854D4DD7B7;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FDDBCD7BB14BBD171905CF83 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 08114D443CD9290C49050902;
+			proxyType = 1;
+			remoteGlobalIDString = 95F6544EDE6575C7E8ABA306;
+			remoteInfo = PaceyWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		43365ADDC2CB5295ABD3F99A = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				604E895AB8CEA5C8415931D0,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		4BF28EE7F92847D937193071 = {
 			isa = PBXFileReference;
@@ -13,12 +49,25 @@
 			path = "Pacey-Info.plist";
 			sourceTree = "<group>";
 		};
+		66CD8289BC0458854D4DD7B7 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = PaceyWidget.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
 		8F0BA0BF905A78F6242CD21C = {
 			isa = PBXFileReference;
 			explicitFileType = wrapper.application;
 			includeInIndex = 0;
 			path = Pacey.app;
 			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		953DC50B56C4BFF46554CF4D = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "PaceyWidget-Info.plist";
+			sourceTree = "<group>";
 		};
 		A93CFD3DEB096C08EEF898EE = {
 			isa = PBXFileReference;
@@ -35,14 +84,31 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		B167BE99DB89D71F3F8DC62D = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PaceyWidget;
+			sourceTree = "<group>";
+		};
 		D0DB99AB2619525199059892 = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Pacey;
 			sourceTree = "<group>";
 		};
+		E3FCCFBF9642784F25B98CF9 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		6B5F2C2A0F6D0238422A68F5 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B277EE4932B1E64B24F928EA = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -59,7 +125,10 @@
 				FE786DC830472010AB706054,
 				A93CFD3DEB096C08EEF898EE,
 				4BF28EE7F92847D937193071,
+				953DC50B56C4BFF46554CF4D,
 				D0DB99AB2619525199059892,
+				E3FCCFBF9642784F25B98CF9,
+				B167BE99DB89D71F3F8DC62D,
 				DA124B5D8D2B26443461F163,
 			);
 			sourceTree = "<group>";
@@ -68,6 +137,7 @@
 			isa = PBXGroup;
 			children = (
 				8F0BA0BF905A78F6242CD21C,
+				66CD8289BC0458854D4DD7B7,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,6 +145,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		95F6544EDE6575C7E8ABA306 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4156BC269CAE364E0A13D4CE;
+			buildPhases = (
+				083B8D7B49B936B53BA8BE91,
+				6B5F2C2A0F6D0238422A68F5,
+				1397A3C81D8435878224473D,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B167BE99DB89D71F3F8DC62D,
+				E3FCCFBF9642784F25B98CF9,
+			);
+			name = PaceyWidget;
+			packageProductDependencies = (
+			);
+			productName = PaceyWidget;
+			productReference = 66CD8289BC0458854D4DD7B7;
+			productType = "com.apple.product-type.app-extension";
+		};
 		F6E2BFC97160CCB01EC80E26 = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9AB922FC3EE98C66537648EE;
@@ -83,13 +176,16 @@
 				B277EE4932B1E64B24F928EA,
 				96841293EE09AC9590046870,
 				336210DF9C89BDCD665DE804,
+				43365ADDC2CB5295ABD3F99A,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				88B63C94A9DEBA909F617B50,
 			);
 			fileSystemSynchronizedGroups = (
 				D0DB99AB2619525199059892,
+				E3FCCFBF9642784F25B98CF9,
 			);
 			name = Pacey;
 			packageProductDependencies = (
@@ -111,6 +207,9 @@
 					F6E2BFC97160CCB01EC80E26 = {
 						CreatedOnToolsVersion = 26.0;
 					};
+					95F6544EDE6575C7E8ABA306 = {
+						CreatedOnToolsVersion = 26.0;
+					};
 				};
 			};
 			buildConfigurationList = D74A1992311B955A8E396F27;
@@ -128,11 +227,19 @@
 			projectRoot = "";
 			targets = (
 				F6E2BFC97160CCB01EC80E26,
+				95F6544EDE6575C7E8ABA306,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		1397A3C81D8435878224473D = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		96841293EE09AC9590046870 = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -165,6 +272,13 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		083B8D7B49B936B53BA8BE91 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A76A50CF36C29717A62AC994 = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -173,6 +287,14 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		88B63C94A9DEBA909F617B50 = {
+			isa = PBXTargetDependency;
+			target = 95F6544EDE6575C7E8ABA306;
+			targetProxy = FDDBCD7BB14BBD171905CF83;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		0D5BD915F7D734D9A46EA2F1 = {
@@ -202,6 +324,34 @@
 			};
 			name = Debug;
 		};
+		2B7743FAECA47F5638C789A5 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A93CFD3DEB096C08EEF898EE;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "PaceyWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pacey;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PACEY_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		5459DCE6002DC0DD7C89F9F9 = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A93CFD3DEB096C08EEF898EE;
@@ -209,7 +359,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -233,6 +382,34 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		A401A116BE87708E0E1D381B = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A93CFD3DEB096C08EEF898EE;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "PaceyWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = Pacey;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PACEY_BUNDLE_ID).widget";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -266,7 +443,6 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -299,6 +475,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		4156BC269CAE364E0A13D4CE = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2B7743FAECA47F5638C789A5,
+				A401A116BE87708E0E1D381B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		9AB922FC3EE98C66537648EE = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
