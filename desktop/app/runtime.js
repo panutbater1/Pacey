@@ -180,7 +180,10 @@
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const st = raw ? JSON.parse(raw) : null;
+      // Drink type and Drink sizes became one My drinks page: open that instead of a blank page.
+      if (st && (st.settingsPage === 'sizes' || st.settingsPage === 'drinktype')) st.settingsPage = 'mydrinks';
+      return st;
     } catch (e) {
       return null;
     }

@@ -4565,7 +4565,8 @@ class Component extends DCLogic {
       : Math.floor(durMins / 60) + ' h ' + pad(durMins % 60) + ' min';
 
     // Settings: a list of sections, each opening its own page.
-    const sp = s.settingsPage;
+    // Older saved pages (Drink type, Drink sizes) now open My drinks.
+    const sp = s.settingsPage === 'sizes' || s.settingsPage === 'drinktype' ? 'mydrinks' : s.settingsPage;
     const goTo = (page) => () => this.setState({ settingsPage: page, drinkEdit: false, addOpen: false, addSearch: '', addGroups: [] });
     const toggleDefs = [
       ['remWater', 'Water reminders', 'Follows your water habit in Pace plan'],
