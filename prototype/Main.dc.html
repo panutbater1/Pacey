@@ -3664,13 +3664,16 @@ class Component extends DCLogic {
     };
     const catSections = (skip) => GROUPS.map((g) => [g, catDefs.filter((c) => c.group === g && skip.indexOf(c.k) === -1)]);
     // Settings > Drink type: the same searchable list. Your drinks first, then the catalogue, then the base types. Pick as many as you like.
-    const drinkTypes = drinkRows(s.typeSearch, [['Your drinks', selDefs]].concat(catSections(sel), [['General', dtDefs.filter((t) => sel.indexOf(t.k) === -1)]]), (d) => {
+    // The order is taken from a snapshot of the picks, so rows stay in place while you tick. It refreshes on opening the page or searching.
+    const snap = s.typeSnap || sel;
+    const snapDefs = allDefs.filter((d) => snap.indexOf(d.k) !== -1);
+    const drinkTypes = drinkRows(s.typeSearch, [['Your drinks', snapDefs]].concat(catSections(snap), [['General', dtDefs.filter((t) => snap.indexOf(t.k) === -1)]]), (d) => {
       const on = sel.indexOf(d.k) !== -1;
       const sub = d.cat ? drinkSub(d) : d.size;
       return { name: d.label, sub: sub, aria: d.label + ', ' + sub, checked: on ? 'true' : 'false', tick: on ? '1' : '0', weight: on ? '700' : '500',
         pick: () => {
           if (on && sel.length === 1) return; // keep at least one
-          this.setState({ drinkSel: on ? sel.filter((k) => k !== d.k) : sel.concat([d.k]) });
+          this.setState({ typeSnap: snap, drinkSel: on ? sel.filter((k) => k !== d.k) : sel.concat([d.k]) });
         } };
     });
     const sz = (() => {
@@ -4556,7 +4559,7 @@ class Component extends DCLogic {
 
     // Settings: a list of sections, each opening its own page.
     const sp = s.settingsPage;
-    const goTo = (page) => () => this.setState({ settingsPage: page });
+    const goTo = (page) => () => this.setState({ settingsPage: page, typeSnap: null, typeSearch: '' });
     const toggleDefs = [
       ['remWater', 'Water reminders', 'Follows your water habit in Pace plan'],
       ['remNext', 'Pace timer done', 'When your pace timer ends'],
@@ -5369,7 +5372,7 @@ class Component extends DCLogic {
       drinkTypes: drinkTypes,
       typesEmpty: !drinkTypes.length,
       typeSearch: s.typeSearch || '',
-      setTypeSearch: (e) => this.setState({ typeSearch: e.target.value }),
+      setTypeSearch: (e) => this.setState({ typeSearch: e.target.value, typeSnap: sel }),
       nounCap: nounMany.charAt(0).toUpperCase() + nounMany.slice(1),
       nounMany: nounMany,
       interval: interval,
@@ -5382,7 +5385,7 @@ class Component extends DCLogic {
       typeMenuOpen: !!s.typeMenu,
       typeMenuExpanded: s.typeMenu ? 'true' : 'false',
       toggleTypeMenu: () => this.setState({ typeMenu: !s.typeMenu }),
-      editDrinkTypes: () => this.setState({ typeMenu: false, screen: 'settings', settingsPage: 'drinktype' }),
+      editDrinkTypes: () => this.setState({ typeMenu: false, screen: 'settings', settingsPage: 'drinktype', typeSnap: null, typeSearch: '' }),
       waterFirstOpen: !!s.waterFirst,
       waterFirstWater: () => { this.setState({ waterFirst: false }); add('water')(); },
       waterFirstDrink: () => { this.setState({ waterFirst: false }); add('drink')(); },
