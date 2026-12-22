@@ -2107,19 +2107,24 @@ button{font-family:Outfit,system-ui,sans-serif}
 
       <sc-if value="{{subDrinkType}}" hint-placeholder-val="{{false}}">
         <div style="flex-shrink: 0; font-size: 15px; color: #B8B8BE; line-height: 1.45">Pick everything you might drink. You can switch between them in Drink mode with the arrow next to + Drink.</div>
-        <div role="group" aria-label="Drink types" style="flex-shrink: 0; background: #262628; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column">
-          <sc-for list="{{drinkTypes}}" as="t" hint-placeholder-count="5">
-            <button role="checkbox" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="min-height: 64px; border: none; border-top: 1px solid {{t.divider}}; background: none; padding: 10px 16px; display: flex; align-items: center; gap: 14px; color: #FFFFFF; text-align: left; cursor: pointer">
-              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
-                <span style="font-size: 16px; font-weight: 700">{{t.label}}</span>
-                <span style="font-size: 13px; color: #9A9AA0">{{t.size}}</span>
+        <input type="search" aria-label="Search drinks" placeholder="Search drinks, e.g. spritz" value="{{typeSearch}}" onChange="{{setTypeSearch}}" style="flex-shrink: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: none; background: #262628; color: #FFFFFF; font-family: Outfit, sans-serif; font-size: 16px">
+        <div role="group" aria-label="Drink types" style="flex-shrink: 0; margin-top: -8px; display: flex; flex-direction: column">
+          <sc-if value="{{typesEmpty}}" hint-placeholder-val="{{false}}">
+            <div style="padding: 24px 2px; font-size: 15px; color: #9A9AA0; text-align: center">No drinks match</div>
+          </sc-if>
+          <sc-for list="{{drinkTypes}}" as="c" hint-placeholder-count="5">
+            <sc-if value="{{c.isHead}}" hint-placeholder-val="{{false}}">
+              <div role="presentation" style="flex-shrink: 0; padding: 18px 2px 6px; font-size: 13px; font-weight: 700; color: #6EE7C1; letter-spacing: 0.4px; text-transform: uppercase">{{c.head}}</div>
+            </sc-if>
+            <sc-if value="{{c.isRow}}" hint-placeholder-val="{{true}}">
+            <button role="checkbox" aria-checked="{{c.checked}}" aria-label="{{c.aria}}" onClick="{{c.pick}}" style="min-height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; border: none; border-bottom: 1px solid #353538; background: none; padding: 6px 2px; color: #FFFFFF; font-family: Outfit, sans-serif; text-align: left; cursor: pointer">
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 16px; font-weight: {{c.weight}}">{{c.name}}</span>
+                <span style="font-size: 13px; color: #9A9AA0">{{c.sub}}</span>
               </span>
-              <span style="width: 26px; height: 26px; border-radius: 13px; border: 2px solid {{t.ring}}; background: {{t.fill}}; color: #1A1A1C; display: flex; align-items: center; justify-content: center; box-sizing: border-box; flex-shrink: 0">
-                <sc-if value="{{t.on}}" hint-placeholder-val="{{false}}">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
-                </sc-if>
-              </span>
+              <span style="width: 22px; height: 22px; flex-shrink: 0; color: #6EE7C1; display: flex; align-items: center; justify-content: center; opacity: {{c.tick}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
             </button>
+            </sc-if>
           </sc-for>
         </div>
         <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Each one counts as one towards your plan. Sizes are rough guides, not a measure of alcohol.</div>
@@ -3605,24 +3610,8 @@ class Component extends DCLogic {
       const z = sizeOf(d.k);
       return volText(z.ml) + ' · ' + (d.group === 'Cocktails' ? 'about ' : '') + z.abv + '%' + (d.tip ? ' · ' + d.tip : '');
     };
-    // Lists in Settings and the plan: the catalogue drinks the person picked, plus the five base types.
+    // The plan's drink list: the catalogue drinks the person picked, plus the five base types.
     const ownDefs = catDefs.filter((d) => sel.indexOf(d.k) !== -1).concat(dtDefs);
-    const drinkTypes = ownDefs.map((d, i) => {
-      const on = sel.indexOf(d.k) !== -1;
-      return {
-        label: d.label,
-        size: d.cat ? drinkSub(d) : d.size,
-        on: on,
-        checked: on ? 'true' : 'false',
-        ring: on ? '#6EE7C1' : '#4A4A4E',
-        fill: on ? '#6EE7C1' : 'transparent',
-        divider: i === 0 ? 'transparent' : '#353538',
-        pick: () => {
-          if (on && sel.length === 1) return; // keep at least one
-          this.setState({ drinkSel: on ? sel.filter((k) => k !== d.k) : sel.concat([d.k]) });
-        }
-      };
-    });
     const setSize = (k, patch) => {
       const cur = sizeOf(k);
       const next = Object.assign({}, cur, patch);
@@ -3674,6 +3663,16 @@ class Component extends DCLogic {
       return out;
     };
     const catSections = (skip) => GROUPS.map((g) => [g, catDefs.filter((c) => c.group === g && skip.indexOf(c.k) === -1)]);
+    // Settings > Drink type: the same searchable list. Your drinks first, then the catalogue, then the base types. Pick as many as you like.
+    const drinkTypes = drinkRows(s.typeSearch, [['Your drinks', selDefs]].concat(catSections(sel), [['General', dtDefs.filter((t) => sel.indexOf(t.k) === -1)]]), (d) => {
+      const on = sel.indexOf(d.k) !== -1;
+      const sub = d.cat ? drinkSub(d) : d.size;
+      return { name: d.label, sub: sub, aria: d.label + ', ' + sub, checked: on ? 'true' : 'false', tick: on ? '1' : '0', weight: on ? '700' : '500',
+        pick: () => {
+          if (on && sel.length === 1) return; // keep at least one
+          this.setState({ drinkSel: on ? sel.filter((k) => k !== d.k) : sel.concat([d.k]) });
+        } };
+    });
     const sz = (() => {
       const d = sizeDef;
       const k = baseOf(d.k);
@@ -5368,6 +5367,9 @@ class Component extends DCLogic {
       sumVol: volText(totals(vEntries).vol),
       sumAlc: volText(totals(vEntries).alc),
       drinkTypes: drinkTypes,
+      typesEmpty: !drinkTypes.length,
+      typeSearch: s.typeSearch || '',
+      setTypeSearch: (e) => this.setState({ typeSearch: e.target.value }),
       nounCap: nounMany.charAt(0).toUpperCase() + nounMany.slice(1),
       nounMany: nounMany,
       interval: interval,
