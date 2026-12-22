@@ -60,5 +60,5 @@ Simple, friendly language. **No code in updates.** Arthur writes casually; reply
 - **Only log the important things:** decisions, merges to GitHub, big changes. One short entry per day in `Manager updates/YYYY-MM-DD.md`. Don't log every small step.
 
 ## Next tasks (suggested)
-1. Emergency numbers: add the 14 missing European countries (BG, HR, CY, CZ, EE, HU, IS, LV, LT, LU, MT, RO, SK, SI), check existing numbers (Norway: show "112 also works").
+1. ~~Emergency numbers: 14 countries + checks~~ Done (PR #45). Later: add the small countries (LI, MC, AD, SM, VA, Jersey, Guernsey, Isle of Man, Gibraltar).
 2. Later: Telegram, pace streak as a ratio, Apple sign-in, the SwiftUI iPhone app.
