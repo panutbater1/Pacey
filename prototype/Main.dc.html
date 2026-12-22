@@ -1625,19 +1625,6 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9AA0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
               </button>
             </sc-for>
-            <sc-if value="{{g.hasUnits}}" hint-placeholder-val="{{false}}">
-              <div role="radiogroup" aria-label="Units for drink sizes" style="min-height: 60px; padding: 8px 16px; display: flex; align-items: center; gap: 14px">
-                <span style="width: 36px; height: 36px; border-radius: 10px; background: #F5A3D3; color: #1A1A1C; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"></path></svg>
-                </span>
-                <span style="flex-grow: 1; font-size: 16px; font-weight: 600">Units</span>
-                <span style="display: flex; gap: 4px; padding: 3px; border-radius: 24px; background: #353538">
-                  <sc-for list="{{unitOptions}}" as="u" hint-placeholder-count="2">
-                    <button role="radio" aria-checked="{{u.checked}}" aria-label="{{u.aria}}" onClick="{{u.pick}}" style="min-width: 64px; height: 44px; padding: 0 12px; border-radius: 22px; border: none; background: {{u.bg}}; color: {{u.fg}}; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{u.label}}</button>
-                  </sc-for>
-                </span>
-              </div>
-            </sc-if>
           </div>
         </div>
       </sc-for>
@@ -1918,6 +1905,14 @@ button{font-family:Outfit,system-ui,sans-serif}
           Add a drink
         </button>
         <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Switch between your drinks in Drink mode with the arrow next to + Drink. Sizes are rough guides.</div>
+        <div style="flex-shrink: 0; min-height: 52px; margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px">
+          <span aria-hidden="true" style="font-size: 14px; font-weight: 600; color: #9A9AA0">Show sizes in fl oz</span>
+          <button role="switch" aria-checked="{{unitsSwitch.checked}}" aria-label="Show sizes in fl oz" onClick="{{unitsSwitch.toggle}}" style="width: 56px; height: 44px; flex-shrink: 0; padding: 6px 0; border: none; background: none; cursor: pointer">
+            <span style="display: block; width: 56px; height: 32px; border-radius: 16px; background: {{unitsSwitch.bg}}; transition: background 0.2s ease">
+              <span style="display: block; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; position: relative; top: 3px; left: {{unitsSwitch.knob}}; transition: left 0.2s ease"></span>
+            </span>
+          </button>
+        </div>
       </sc-if>
 
       <sc-if value="{{subMyEdit}}" hint-placeholder-val="{{false}}">
@@ -1991,7 +1986,7 @@ button{font-family:Outfit,system-ui,sans-serif}
         </div>
         <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">The alcohol amount is an estimate from these numbers. Pacey can't measure your blood alcohol.</div>
         <sc-if value="{{sz.canRemove}}" hint-placeholder-val="{{true}}">
-          <button onClick="{{sz.remove}}" style="flex-shrink: 0; min-height: 56px; background: #262628; border: none; border-radius: 22px; padding: 0 18px; color: #FFFFFF; font-family: Outfit, sans-serif; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer">Remove from my drinks</button>
+          <button onClick="{{sz.remove}}" style="flex-shrink: 0; min-height: 56px; background: #262628; border: none; border-radius: 22px; padding: 0 18px; color: #FF9B8F; font-family: Outfit, sans-serif; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer">Remove from my drinks</button>
         </sc-if>
       </sc-if>
 
@@ -2052,7 +2047,7 @@ button{font-family:Outfit,system-ui,sans-serif}
             </div>
           </sc-for>
         </div>
-        <button onClick="{{askDeleteNights}}" style="flex-shrink: 0; min-height: 56px; background: #262628; border: none; border-radius: 22px; padding: 0 18px; color: #FFFFFF; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer">Delete my saved nights</button>
+        <button onClick="{{askDeleteNights}}" style="flex-shrink: 0; min-height: 56px; background: #262628; border: none; border-radius: 22px; padding: 0 18px; color: #FF9B8F; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer">Delete my saved nights</button>
         <sc-if value="{{nightsDeleted}}" hint-placeholder-val="{{false}}">
           <div role="status" style="flex-shrink: 0; font-size: 14px; color: #6EE7C1; font-weight: 600">Your saved nights have been deleted.</div>
         </sc-if>
@@ -2297,7 +2292,7 @@ button{font-family:Outfit,system-ui,sans-serif}
       <button onClick="{{done}}" style="flex-shrink: 0; height: 62px; margin-top: 6px; border-radius: 31px; border: none; background: #6EE7C1; color: #1A1A1C; font-size: 18px; font-weight: 700; cursor: pointer">Done</button>
 
       <sc-if value="{{canDeleteNight}}" hint-placeholder-val="{{true}}">
-        <button onClick="{{askDeleteNight}}" style="flex-shrink: 0; min-height: 52px; margin: 6px 0 18px; border-radius: 26px; border: none; background: #262628; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; cursor: pointer">
+        <button onClick="{{askDeleteNight}}" style="flex-shrink: 0; min-height: 52px; margin: 6px 0 18px; border-radius: 26px; border: none; background: #262628; color: #FF9B8F; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 700; cursor: pointer">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
           Delete this night
         </button>
@@ -2706,7 +2701,7 @@ button{font-family:Outfit,system-ui,sans-serif}
         </div>
         <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">Delete this night?</div>
         <div style="font-size: 16px; color: #B8B8BE; line-height: 1.45">{{deleteNightBody}}</div>
-        <button onClick="{{deleteNight}}" style="height: 62px; border-radius: 31px; border: none; background: #353538; color: #FFFFFF; font-size: 18px; font-weight: 700; cursor: pointer">Delete night</button>
+        <button onClick="{{deleteNight}}" style="height: 62px; border-radius: 31px; border: none; background: #353538; color: #FF9B8F; font-size: 18px; font-weight: 700; cursor: pointer">Delete night</button>
         <button onClick="{{keepNight}}" style="min-height: 48px; border: none; background: none; color: #9A9AA0; font-size: 16px; font-weight: 600; cursor: pointer">Keep it</button>
       </div>
     </div>
@@ -2719,7 +2714,7 @@ button{font-family:Outfit,system-ui,sans-serif}
         <div style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #4A4A4E"></div>
         <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">Delete all saved nights?</div>
         <div style="font-size: 16px; color: #B8B8BE; line-height: 1.45">This can't be undone.</div>
-        <button onClick="{{deleteNights}}" style="height: 62px; border-radius: 31px; border: none; background: #353538; color: #FFFFFF; font-size: 18px; font-weight: 700; cursor: pointer">Delete</button>
+        <button onClick="{{deleteNights}}" style="height: 62px; border-radius: 31px; border: none; background: #353538; color: #FF9B8F; font-size: 18px; font-weight: 700; cursor: pointer">Delete</button>
         <button onClick="{{cancelDeleteNights}}" style="min-height: 48px; border: none; background: none; color: #9A9AA0; font-size: 16px; font-weight: 600; cursor: pointer">Cancel</button>
       </div>
     </div>
@@ -3713,10 +3708,7 @@ class Component extends DCLogic {
         abvMore: () => setSize(d.k, { abv: listStep(abvList, z.abv, 1) })
       };
     })();
-    const unitOptions = [['ml', 'ml', 'Millilitres'], ['oz', 'fl oz', 'Fluid ounces']].map((u) => {
-      const on = (oz ? 'oz' : 'ml') === u[0];
-      return { label: u[1], aria: u[2], checked: on ? 'true' : 'false', bg: on ? '#6EE7C1' : 'transparent', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ units: u[0] }) };
-    });
+    const unitsSwitch = { checked: oz ? 'true' : 'false', bg: oz ? '#6EE7C1' : '#4A4A4E', knob: oz ? '27px' : '3px', toggle: () => this.setState({ units: oz ? 'ml' : 'oz' }) };
     const typeMenuItems = selDefs.map((d, i) => ({
       label: d.label,
       on: d.k === cur.k,
@@ -4565,7 +4557,6 @@ class Component extends DCLogic {
         row('Quick start', '3 presets', 'M13 2L4 14h7l-1 8 9-12h-7z', '#FFC56B', 'quick'),
         row('My drinks', myDefs.length === 1 ? myDefs[0].label : myDefs.length + ' drinks', 'M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v8M8.500 21h7', '#B9A4FF', 'mydrinks'),
         row('Reminders', remindersOnCount + ' on', 'M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4', '#5CC8F5', 'reminders')] },
-      { title: 'Display', hasUnits: true, rows: [] },
       { title: 'Safety', rows: [
         row('Emergency and safety', '', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', '#FF9B8F', 'safety')] },
       { title: 'Privacy and legal', rows: [
@@ -4573,7 +4564,7 @@ class Component extends DCLogic {
         row('Data and privacy', '', 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4', '#B8B8BE', 'privacy'),
         row('About Pacey', '', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01', '#B8B8BE', 'about')] }
     ];
-    settingsGroups.forEach((g) => { g.hasUnits = !!g.hasUnits; g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }); });
+    settingsGroups.forEach((g) => { g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }); });
     const subTitles = { mydrinks: 'My', quick: 'Quick start', profile: 'Profile', plan: 'Pace plan', reminders: 'Reminders', safety: 'Emergency and safety', privacy: 'Data and privacy', about: 'About Pacey', terms: 'Terms and conditions' };
 
     hours.forEach((h, i) => {
@@ -5320,7 +5311,7 @@ class Component extends DCLogic {
       addRows: addRows,
       addEmpty: !addRows.length,
       sz: sz,
-      unitOptions: unitOptions,
+      unitsSwitch: unitsSwitch,
       showAnim: !!s.anim,
       animShot: !!s.anim && s.anim.type === 'shot',
       animBeer: !!s.anim && s.anim.type === 'beer',
