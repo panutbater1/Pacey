@@ -231,8 +231,8 @@ private struct GlassFill: Shape {
 
 
 /// Height of the top row (count, or the "logged" popup). Fixed so the popup never moves the buttons.
-/// 36pt, not 44, so the expanded Dynamic Island still fits; Undo is made wide to keep it easy to tap.
-private let topRowHeight: CGFloat = 36
+/// 44pt so Undo is a full-size tap target.
+private let topRowHeight: CGFloat = 44
 
 private extension ActivityViewContext<PaceyActivityAttributes> {
     /// The "logged" popup, only for a few seconds: it's hidden once the content goes stale

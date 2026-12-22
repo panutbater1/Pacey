@@ -92,14 +92,18 @@ enum LockLog {
 
     /// After a few seconds, take the "logged" popup away (counts stay). Skipped if something newer
     /// happened meanwhile: another tap, an Undo, or the app already sent fresh numbers.
-    static func hidePopupLater() async {
+    /// Not awaited, so the button is free again straight away. If iOS suspends the app first,
+    /// the staleDate set in log() still hides the popup.
+    static func hidePopupLater() {
         let token = popupToken
-        try? await Task.sleep(nanoseconds: UInt64(popupSeconds * 1_000_000_000))
-        guard token == popupToken,
-              let activity = Activity<PaceyActivityAttributes>.activities.first,
-              activity.content.state.lastLogged != nil else { return }
-        var s = activity.content.state
-        s.lastLogged = nil
-        await activity.update(ActivityContent(state: s, staleDate: nil))
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(popupSeconds * 1_000_000_000))
+            guard token == popupToken,
+                  let activity = Activity<PaceyActivityAttributes>.activities.first,
+                  activity.content.state.lastLogged != nil else { return }
+            var s = activity.content.state
+            s.lastLogged = nil
+            await activity.update(ActivityContent(state: s, staleDate: nil))
+        }
     }
 }
