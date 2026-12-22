@@ -1974,6 +1974,7 @@ button{font-family:Outfit,system-ui,sans-serif}
               <div style="font-size: 15px; font-weight: 600; color: #B8B8BE">{{sz.volName}}</div>
               <div style="font-size: 14px; font-weight: 700; color: #6EE7C1; padding-top: 6px; line-height: 1.35">{{sz.alc}} alcohol each</div>
               <sc-if value="{{sz.approx}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #9A9AA0; line-height: 1.35">Approx. Cocktails vary a lot by bar.</div></sc-if>
+              <sc-if value="{{sz.hasTip}}" hint-placeholder-val="{{false}}"><div style="font-size: 13px; color: #FF8A3D; line-height: 1.35">Caffeine can hide how drunk you feel. Pace it and have water in between.</div></sc-if>
             </div>
           </div>
           <div role="group" aria-label="Common sizes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 12px">
@@ -3547,14 +3548,16 @@ class Component extends DCLogic {
       ]],
       ['Mixed', [
         ['gin_tonic', 'Gin & tonic', 'mixed', 200, 5], ['vodka_coke', 'Vodka & coke', 'mixed', 200, 4.7], ['rum_coke', 'Rum & coke', 'mixed', 200, 4.7],
-        ['whisky_coke', 'Whisky & coke', 'mixed', 200, 5], ['pimms_lemonade', 'Pimm\'s & lemonade', 'mixed', 200, 6], ['wine_spritzer', 'Wine spritzer', 'wine', 250, 6],
+        ['whisky_coke', 'Whisky & coke', 'mixed', 200, 5], ['vodka_energy', 'Vodka & energy drink', 'mixed', 275, 3.4], ['pimms_lemonade', 'Pimm\'s & lemonade', 'mixed', 200, 6], ['wine_spritzer', 'Wine spritzer', 'wine', 250, 6],
         ['shandy', 'Shandy', 'beer', 568, 2], ['radler', 'Radler', 'beer', 500, 2.5], ['snakebite', 'Snakebite', 'beer', 568, 4.5],
         ['hard_seltzer', 'Hard seltzer', 'mixed', 330, 4.5], ['alcopop_rtd', 'Alcopop / RTD', 'mixed', 275, 4]
       ]]
     ].reduce((all, g) => all.concat(g[1].map((r) => ({ k: r[0], name: r[1], group: g[0], base: r[2], ml: r[3], abv: r[4] }))), []);
+    // Calm safety tip shown with drinks that need one (caffeine can mask how drunk you feel).
+    const CAT_TIP = { vodka_energy: 'Caffeine can hide how drunk you feel' };
     const catDefs = CATALOG.map((c) => {
       const b = dtDefs.find((d) => d.k === c.base);
-      return { k: c.k, label: c.name, one: b.one, many: b.many, btn: c.name, cat: true, group: c.group, base: c.base, ml: c.ml, abv: c.abv };
+      return { k: c.k, label: c.name, one: b.one, many: b.many, btn: c.name, cat: true, tip: CAT_TIP[c.k] || '', group: c.group, base: c.base, ml: c.ml, abv: c.abv };
     });
     const allDefs = dtDefs.concat(catDefs);
     const defByK = {};
@@ -3600,7 +3603,7 @@ class Component extends DCLogic {
     // Short line under a drink's name: its size and strength. Cocktails are marked as rough.
     const drinkSub = (d) => {
       const z = sizeOf(d.k);
-      return volText(z.ml) + ' · ' + (d.group === 'Cocktails' ? 'about ' : '') + z.abv + '%';
+      return volText(z.ml) + ' · ' + (d.group === 'Cocktails' ? 'about ' : '') + z.abv + '%' + (d.tip ? ' · ' + d.tip : '');
     };
     // Lists in Settings and the plan: the catalogue drinks the person picked, plus the five base types.
     const ownDefs = catDefs.filter((d) => sel.indexOf(d.k) !== -1).concat(dtDefs);
@@ -3701,6 +3704,7 @@ class Component extends DCLogic {
             pick: () => this.setState({ sizeTab: t.k, sizePick: false, sizeSearch: '' }) };
         }),
         approx: d.group === 'Cocktails',
+        hasTip: !!d.tip,
         isShot: k === 'shot', isWine: k === 'wine', isBeer: k === 'beer', isCocktail: k === 'cocktail', isMixed: k === 'mixed',
         fill: Math.round(Math.min(1, ml / g.cap) * (g.bottom - g.top)) + 'px',
         glassAria: g.name + ', ' + volText(ml),
