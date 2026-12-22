@@ -1,2 +1,6 @@
 .DS_Store
 web-dist/
+ios/build/
+xcuserdata/
+*.xcuserstate
+ios/Local.xcconfig
