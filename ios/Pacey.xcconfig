@@ -1,0 +1,6 @@
+// Pacey iPhone app settings.
+//
+// The app's ID. If Xcode says this ID is already taken or "cannot be registered",
+// change it to something only you would use, for example com.yourname.pacey
+// (letters, numbers, dots and dashes only). Nothing else needs to change.
+PACEY_BUNDLE_ID = com.pacey.test.app
