@@ -1648,7 +1648,7 @@ button{font-family:Outfit,system-ui,sans-serif}
         </button>
       </div>
       <div style="flex-grow: 1; min-height: 0; overflow-y: auto; margin: -6px -24px 0; padding: 0 24px 12px; display: flex; flex-direction: column; gap: 16px">
-        <div style="flex-shrink: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">{{subTitle}}</div>
+        <div style="flex-shrink: 0; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.6px">{{subTitle}}<span style="color: #6EE7C1">{{subTitleMint}}</span></div>
 
       <sc-if value="{{subProfile}}" hint-placeholder-val="{{false}}">
         <div style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 0 6px">
@@ -1902,33 +1902,78 @@ button{font-family:Outfit,system-ui,sans-serif}
             </span>
           </button>
         </div>
-        <sc-for list="{{sizeRows}}" as="z" hint-placeholder-count="2">
-          <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 14px 18px 6px; display: flex; flex-direction: column">
-            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px">
-              <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.3px">{{z.name}}</span>
-              <span style="font-size: 14px; font-weight: 700; color: #6EE7C1">{{z.alc}} alcohol each</span>
-            </div>
-            <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
-              <div style="font-size: 16px; font-weight: 600">Size</div>
-              <div style="display: flex; align-items: center; gap: 10px">
-                <button aria-label="{{z.volLessLabel}}" onClick="{{z.volLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.volLessOff}}; cursor: pointer">−</button>
-                <div style="min-width: 104px; display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center">
-                  <span style="font-size: 17px; font-weight: 800">{{z.vol}}</span>
-                  <span style="font-size: 12px; font-weight: 600; color: #9A9AA0; white-space: nowrap">{{z.volName}}</span>
+        <sc-if value="{{sz.showTabs}}" hint-placeholder-val="{{true}}">
+          <div role="group" aria-label="Drink type" style="flex-shrink: 0; display: flex; gap: 8px; overflow-x: auto; margin: 0 -24px; padding: 0 24px">
+            <sc-for list="{{sz.tabs}}" as="tb" hint-placeholder-count="3">
+              <button onClick="{{tb.pick}}" aria-label="{{tb.aria}}" aria-pressed="{{tb.pressed}}" style="flex-shrink: 0; height: 44px; padding: 0 18px; border-radius: 22px; border: none; background: {{tb.bg}}; color: {{tb.fg}}; font-size: 15px; font-weight: 700; cursor: pointer">{{tb.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <div style="flex-shrink: 0; background: #262628; border-radius: 22px; padding: 16px 18px 6px; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 14px">
+            <div role="img" aria-label="{{sz.glassAria}}" style="position: relative; width: 160px; height: 200px; flex-shrink: 0">
+              <sc-if value="{{sz.isShot}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M48 70 L112 70 L106.3 162 L53.7 162 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 38px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
                 </div>
-                <button aria-label="{{z.volMoreLabel}}" onClick="{{z.volMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.volMoreOff}}; cursor: pointer">+</button>
-              </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M48 70 L112 70 L105 178 L55 178 Z"></path><path d="M54 162 L106 162"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isWine}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M44 20 L116 20 C116 74 102 100 80 100 C58 100 44 74 44 20 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 100px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M44 20 L116 20 C116 74 102 100 80 100 C58 100 44 74 44 20 Z"></path><path d="M80 100 L80 172"></path><path d="M56 174 L104 174"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isBeer}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M42 16 L118 16 L108 180 L52 180 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 20px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M42 16 L118 16 L108 180 L52 180 Z"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isCocktail}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M28 40 L132 40 L80 104 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 96px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M28 40 L132 40 L80 104 Z"></path><path d="M80 104 L80 172"></path><path d="M56 174 L104 174"></path></svg>
+              </sc-if>
+              <sc-if value="{{sz.isMixed}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; inset: 0; clip-path: path('M50 20 L110 20 L107 180 L53 180 Z'); background: #2F2F32">
+                  <div style="position: absolute; left: 0; right: 0; bottom: 20px; height: {{sz.fill}}; background: #6EE7C1; transition: height 0.4s ease"></div>
+                </div>
+                <svg width="160" height="200" viewBox="0 0 160 200" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 0; top: 0"><path d="M50 20 L110 20 L107 180 L53 180 Z"></path></svg>
+              </sc-if>
             </div>
-            <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
-              <div style="font-size: 16px; font-weight: 600">Strength</div>
-              <div style="display: flex; align-items: center; gap: 10px">
-                <button aria-label="{{z.abvLessLabel}}" onClick="{{z.abvLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.abvLessOff}}; cursor: pointer">−</button>
-                <div style="font-size: 17px; font-weight: 800; min-width: 104px; text-align: center">{{z.abv}}</div>
-                <button aria-label="{{z.abvMoreLabel}}" onClick="{{z.abvMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; opacity: {{z.abvMoreOff}}; cursor: pointer">+</button>
-              </div>
+            <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <div style="font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.5px">{{sz.vol}}</div>
+              <div style="font-size: 15px; font-weight: 600; color: #B8B8BE">{{sz.volName}}</div>
+              <div style="font-size: 14px; font-weight: 700; color: #6EE7C1; padding-top: 6px; line-height: 1.35">{{sz.alc}} alcohol each</div>
             </div>
           </div>
-        </sc-for>
+          <div role="group" aria-label="Common sizes" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 12px">
+            <sc-for list="{{sz.chips}}" as="c" hint-placeholder-count="4">
+              <button onClick="{{c.pick}}" aria-label="{{c.aria}}" aria-pressed="{{c.pressed}}" style="min-height: 52px; padding: 6px 10px; border-radius: 16px; border: none; background: {{c.bg}}; color: {{c.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer">
+                <span style="font-size: 16px; font-weight: 800">{{c.vol}}</span>
+                <sc-if value="{{c.hasLabel}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 600; color: {{c.sub}}">{{c.label}}</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+          <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
+            <div style="font-size: 16px; font-weight: 600">Size</div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button aria-label="{{sz.volLessLabel}}" onClick="{{sz.volLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.volLessOff}}">−</button>
+              <div style="font-size: 17px; font-weight: 800; min-width: 96px; text-align: center">{{sz.vol}}</div>
+              <button aria-label="{{sz.volMoreLabel}}" onClick="{{sz.volMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.volMoreOff}}">+</button>
+            </div>
+          </div>
+          <div style="min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #353538">
+            <div style="font-size: 16px; font-weight: 600">Strength</div>
+            <div style="display: flex; align-items: center; gap: 10px">
+              <button aria-label="{{sz.abvLessLabel}}" onClick="{{sz.abvLess}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.abvLessOff}}">−</button>
+              <div style="font-size: 17px; font-weight: 800; min-width: 96px; text-align: center">{{sz.abv}}</div>
+              <button aria-label="{{sz.abvMoreLabel}}" onClick="{{sz.abvMore}}" style="width: 44px; height: 44px; border-radius: 22px; border: none; background: #353538; color: #FFFFFF; font-size: 22px; cursor: pointer; opacity: {{sz.abvMoreOff}}">+</button>
+            </div>
+          </div>
+        </div>
         <div style="flex-shrink: 0; font-size: 14px; color: #9A9AA0; line-height: 1.45">Only the drink types you picked show here. The alcohol amount is an estimate from these numbers. Pacey can't measure your blood alcohol.</div>
       </sc-if>
 
@@ -3454,18 +3499,21 @@ class Component extends DCLogic {
       next.abv = Math.max(0.5, Math.min(60, Math.round(next.abv * 10) / 10));
       this.setState({ sizes: Object.assign({}, s.sizes || {}, { [k]: next }) });
     };
-    // The sizes people actually get served, smallest to biggest. − and + step through these.
-    const SERVES = {
-      shot: [[25, 'UK single'], [30, 'Single'], [35, 'Large single'], [44, 'US shot · 1.5 oz'], [50, 'Double'], [60, 'Large double']],
-      wine: [[100, 'Small pour'], [125, 'Small glass'], [150, 'Standard glass'], [175, 'Medium glass'], [250, 'Large glass']],
-      beer: [[250, 'Small glass'], [284, 'Half pint'], [330, 'Bottle'], [355, 'Can · 12 oz'], [440, 'Tall can'], [473, 'US pint · 16 oz'], [500, 'Large can'], [568, 'Pint'], [1000, 'Stein · 1 litre']],
-      cocktail: [[90, 'Short, like a martini'], [120, 'Small'], [150, 'Standard'], [200, 'Tall'], [250, 'Large'], [300, 'Very large']],
-      mixed: [[150, 'Small'], [200, 'Highball'], [250, 'Standard'], [330, 'Bottle'], [440, 'Tall can'], [500, 'Large']]
+    // Preset sizes people actually get served (exact ml). Tapping one sets the size; − and + fine-tune.
+    const PRESETS = {
+      shot: [[20, 'EU single'], [25, 'Single'], [35, 'Large single'], [50, 'Double']],
+      wine: [[125, ''], [150, ''], [175, ''], [250, '']],
+      beer: [[284, 'Half pint'], [330, 'Bottle'], [500, ''], [568, 'Pint']],
+      cocktail: [[100, 'Short'], [150, ''], [200, 'Tall'], [300, '']],
+      mixed: [[200, ''], [250, ''], [330, ''], [440, 'Can']]
     };
-    const serveStep = (k, ml, dir) => {
-      const list = (SERVES[k] || SERVES.mixed).map((x) => x[0]);
-      if (dir > 0) { const up = list.find((v) => v > ml); return up == null ? ml : up; }
-      const down = list.slice().reverse().find((v) => v < ml); return down == null ? ml : down;
+    // Glass picture for each type: capacity (ml at the brim), liquid area in px (top and bottom), size range and − / + step.
+    const GLASS = {
+      shot: { cap: 60, top: 70, bottom: 162, min: 10, max: 100, step: 5, name: 'Shot glass', noun: 'Shot' },
+      wine: { cap: 300, top: 20, bottom: 100, min: 50, max: 750, step: 25, name: 'Wine glass', noun: 'Glass of wine' },
+      beer: { cap: 600, top: 16, bottom: 180, min: 100, max: 1000, step: 25, name: 'Beer glass', noun: 'Beer' },
+      cocktail: { cap: 300, top: 40, bottom: 104, min: 50, max: 500, step: 25, name: 'Cocktail glass', noun: 'Cocktail' },
+      mixed: { cap: 500, top: 20, bottom: 180, min: 100, max: 750, step: 25, name: 'Tall glass', noun: 'Drink' }
     };
     // Typical strengths (% alcohol) for each drink type, weakest to strongest. − and + step through these.
     const STRENGTHS = {
@@ -3479,31 +3527,55 @@ class Component extends DCLogic {
       if (dir > 0) { const up = list.find((x) => x > v + 0.001); return up == null ? v : up; }
       const down = list.slice().reverse().find((x) => x < v - 0.001); return down == null ? v : down;
     };
-    const serveName = (k, ml) => { const hit = (SERVES[k] || SERVES.mixed).find((x) => x[0] === Math.round(ml)); return hit ? hit[1] : 'Your size'; };
-    const sizeRows = selDefs.map((d) => {
+    const sizeDef = selDefs.find((d) => d.k === s.sizeTab) || selDefs[0];
+    const sz = (() => {
+      const d = sizeDef;
+      const k = GLASS[d.k] ? d.k : 'mixed';
+      const g = GLASS[k];
       const z = sizeOf(d.k);
-      const list = (SERVES[d.k] || SERVES.mixed).map((x) => x[0]);
-      const abvList = STRENGTHS[d.k] || STRENGTHS.mixed;
+      const ml = Math.round(z.ml);
+      const abvList = STRENGTHS[k];
+      const presets = PRESETS[k];
+      const hit = presets.find((p) => p[0] === ml);
+      const name = hit ? (hit[1] || g.noun) : 'Your size';
+      // Only clamp to the range when the person taps, so an older saved size is never changed by itself.
+      const stepVol = (dir) => setSize(d.k, { ml: Math.max(g.min, Math.min(g.max, ml + dir * g.step)) });
       return {
-        name: d.label,
-        vol: volText(z.ml),
-        volName: serveName(d.k, z.ml),
-        volLessOff: z.ml <= list[0] ? '0.35' : '1',
-        volMoreOff: z.ml >= list[list.length - 1] ? '0.35' : '1',
-        abvLessOff: z.abv <= abvList[0] ? '0.35' : '1',
-        abvMoreOff: z.abv >= abvList[abvList.length - 1] ? '0.35' : '1',
+        showTabs: selDefs.length > 1,
+        tabs: selDefs.map((t) => {
+          const on = t.k === d.k;
+          return { label: t.label, aria: 'Sizes for ' + t.label.toLowerCase(), pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : '#262628', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ sizeTab: t.k }) };
+        }),
+        isShot: k === 'shot', isWine: k === 'wine', isBeer: k === 'beer', isCocktail: k === 'cocktail', isMixed: k === 'mixed',
+        fill: Math.round(Math.min(1, ml / g.cap) * (g.bottom - g.top)) + 'px',
+        glassAria: g.name + ', ' + volText(ml),
+        vol: volText(ml),
+        volName: name,
         abv: z.abv + '%',
         alc: volText(z.ml * z.abv / 100),
+        chips: presets.map((p) => {
+          const on = p[0] === ml;
+          return {
+            vol: volText(p[0]), label: p[1], hasLabel: !!p[1],
+            aria: volText(p[0]) + (p[1] ? ', ' + p[1] : '') + ' ' + d.one,
+            pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : '#353538', fg: on ? '#1A1A1C' : '#FFFFFF', sub: on ? '#1A1A1C' : '#9A9AA0',
+            pick: () => setSize(d.k, { ml: p[0] })
+          };
+        }),
+        volLessOff: ml <= g.min ? '0.35' : '1',
+        volMoreOff: ml >= g.max ? '0.35' : '1',
+        abvLessOff: z.abv <= abvList[0] ? '0.35' : '1',
+        abvMoreOff: z.abv >= abvList[abvList.length - 1] ? '0.35' : '1',
         volLessLabel: 'Smaller ' + d.one,
         volMoreLabel: 'Bigger ' + d.one,
         abvLessLabel: 'Weaker ' + d.one,
         abvMoreLabel: 'Stronger ' + d.one,
-        volLess: () => setSize(d.k, { ml: serveStep(d.k, z.ml, -1) }),
-        volMore: () => setSize(d.k, { ml: serveStep(d.k, z.ml, 1) }),
+        volLess: () => stepVol(-1),
+        volMore: () => stepVol(1),
         abvLess: () => setSize(d.k, { abv: listStep(abvList, z.abv, -1) }),
         abvMore: () => setSize(d.k, { abv: listStep(abvList, z.abv, 1) })
       };
-    });
+    })();
     const unitOptions = [['ml', 'Millilitres (ml)'], ['oz', 'Fluid ounces (oz)']].map((u) => {
       const on = (s.units || 'ml') === u[0];
       return { label: u[1], pressed: on ? 'true' : 'false', bg: on ? '#6EE7C1' : 'transparent', fg: on ? '#1A1A1C' : '#FFFFFF', pick: () => this.setState({ units: u[0] }) };
@@ -4364,7 +4436,7 @@ class Component extends DCLogic {
         row('About Pacey', '', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v6M12 7.5h.01', '#B8B8BE', 'about')] }
     ];
     settingsGroups.forEach((g) => g.rows.forEach((r, i) => { r.divider = i === 0 ? 'transparent' : '#353538'; }));
-    const subTitles = { sizes: 'Drink sizes', quick: 'Quick start', drinktype: 'Drink type', profile: 'Profile', plan: 'Pace plan', reminders: 'Reminders', safety: 'Emergency and safety', privacy: 'Data and privacy', about: 'About Pacey', terms: 'Terms and conditions' };
+    const subTitles = { sizes: 'Drink', quick: 'Quick start', drinktype: 'Drink type', profile: 'Profile', plan: 'Pace plan', reminders: 'Reminders', safety: 'Emergency and safety', privacy: 'Data and privacy', about: 'About Pacey', terms: 'Terms and conditions' };
 
     hours.forEach((h, i) => {
       h.lineTop = i === 0 ? '50%' : '-1px';
@@ -5071,6 +5143,7 @@ class Component extends DCLogic {
       settingsBack: goTo(null),
       goProfile: goTo('profile'),
       subTitle: subTitles[sp] || '',
+      subTitleMint: sp === 'sizes' ? ' sizes' : '',
       subProfile: sp === 'profile',
       subPlan: sp === 'plan',
       subReminders: sp === 'reminders',
@@ -5107,7 +5180,7 @@ class Component extends DCLogic {
       subDrinkType: sp === 'drinktype',
       subQuick: sp === 'quick',
       subSizes: sp === 'sizes',
-      sizeRows: sizeRows,
+      sz: sz,
       unitOptions: unitOptions,
       ozChecked: oz ? 'true' : 'false',
       ozBg: oz ? '#6EE7C1' : '#4A4A4E',
