@@ -785,9 +785,6 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <path d="{{weekChart.area}}" fill="url(#pcGradWeek)"></path>
                 <path d="{{weekChart.line}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
-              <sc-for list="{{weekChart.points}}" as="pt" hint-placeholder-count="6">
-                <span aria-hidden="true" style="position: absolute; left: {{pt.x}}; top: {{pt.y}}; width: {{pt.size}}; height: {{pt.size}}; margin-left: {{pt.offset}}; margin-top: {{pt.offset}}; border-radius: 50%; background: {{pt.bg}}; box-shadow: 0 0 0 2px #262628"></span>
-              </sc-for>
               <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex">
                 <sc-for list="{{weekChart.points}}" as="pt" hint-placeholder-count="6">
                   <button onClick="{{pt.pick}}" aria-label="{{pt.aria}}" aria-pressed="{{pt.pressed}}" style="flex: 1 1 0; min-width: 0; height: 100%; border: none; background: none; padding: 0; cursor: pointer"></button>
@@ -854,9 +851,6 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <path d="{{monthChart.area}}" fill="url(#pcGradMonth)"></path>
                 <path d="{{monthChart.line}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
-              <sc-for list="{{monthChart.points}}" as="pt" hint-placeholder-count="6">
-                <span aria-hidden="true" style="position: absolute; left: {{pt.x}}; top: {{pt.y}}; width: {{pt.size}}; height: {{pt.size}}; margin-left: {{pt.offset}}; margin-top: {{pt.offset}}; border-radius: 50%; background: {{pt.bg}}; box-shadow: 0 0 0 2px #262628"></span>
-              </sc-for>
               <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex">
                 <sc-for list="{{monthChart.points}}" as="pt" hint-placeholder-count="6">
                   <button onClick="{{pt.pick}}" aria-label="{{pt.aria}}" aria-pressed="{{pt.pressed}}" style="flex: 1 1 0; min-width: 0; height: 100%; border: none; background: none; padding: 0; cursor: pointer"></button>
@@ -1000,9 +994,6 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <path d="{{allChart.area}}" fill="url(#pcGradAll)"></path>
                 <path d="{{allChart.line}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
-              <sc-for list="{{allChart.points}}" as="pt" hint-placeholder-count="6">
-                <span aria-hidden="true" style="position: absolute; left: {{pt.x}}; top: {{pt.y}}; width: {{pt.size}}; height: {{pt.size}}; margin-left: {{pt.offset}}; margin-top: {{pt.offset}}; border-radius: 50%; background: {{pt.bg}}; box-shadow: 0 0 0 2px #262628"></span>
-              </sc-for>
               <div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex">
                 <sc-for list="{{allChart.points}}" as="pt" hint-placeholder-count="6">
                   <button onClick="{{pt.pick}}" aria-label="{{pt.aria}}" aria-pressed="{{pt.pressed}}" style="flex: 1 1 0; min-width: 0; height: 100%; border: none; background: none; padding: 0; cursor: pointer"></button>
@@ -2248,10 +2239,6 @@ button{font-family:Outfit,system-ui,sans-serif}
                 <path d="{{hourWaterLine}}" fill="none" stroke="#3B82D9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
                 <path d="{{hourDrinkLine}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
-              <sc-for list="{{hours}}" as="h" hint-placeholder-count="5">
-                <span aria-hidden="true" style="position: absolute; left: {{h.x}}; bottom: {{h.wH}}; width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; background: #3B82D9; pointer-events: none"></span>
-                <span aria-hidden="true" style="position: absolute; left: {{h.x}}; bottom: {{h.dH}}; width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; background: #2A9E7A; pointer-events: none"></span>
-              </sc-for>
             </div>
           </div>
         </div>
