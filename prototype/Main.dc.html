@@ -748,8 +748,9 @@ button{font-family:Outfit,system-ui,sans-serif}
               <div style="font-size: 15px; font-weight: 600">Drinks per week</div>
               <div style="font-size: 14px; font-weight: 700">Week of 9 Nov · 6 drinks over 2 nights</div>
               <svg width="100%" height="100" viewBox="0 0 300 100" preserveAspectRatio="none">
-                <path d="M37 60 L112 20 L187 70 L262 40 L262 100 L37 100 Z" fill="#2A9E7A" fill-opacity="0.16"></path>
-                <path d="M37 60 L112 20 L187 70 L262 40" fill="none" stroke="#2A9E7A" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+                <defs><linearGradient id="pcGradSample" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stop-color="#2A9E7A" stop-opacity="0.35"></stop><stop offset="1" stop-color="#2A9E7A" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="M37 60 C62 46.7 87 20 112 20 C137 20 162 70 187 70 C212 70 237 50 262 40 L262 100 L37 100 Z" fill="url(#pcGradSample)"></path>
+                <path d="M37 60 C62 46.7 87 20 112 20 C137 20 162 70 187 70 C212 70 237 50 262 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="#2A9E7A" stroke-width="2" vector-effect="non-scaling-stroke"></path>
               </svg>
             </div>
             <div style="background: #262628; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
@@ -780,7 +781,8 @@ button{font-family:Outfit,system-ui,sans-serif}
               <svg width="100%" height="128" viewBox="0 0 300 128" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 0">
                 <path d="M0 8 L300 8" stroke="#353538" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
                 <path d="{{weekChart.cross}}" stroke="#9A9AA0" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path>
-                <path d="{{weekChart.area}}" fill="#2A9E7A" fill-opacity="0.16"></path>
+                <defs><linearGradient id="pcGradWeek" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128"><stop offset="0" stop-color="#2A9E7A" stop-opacity="0.35"></stop><stop offset="1" stop-color="#2A9E7A" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="{{weekChart.area}}" fill="url(#pcGradWeek)"></path>
                 <path d="{{weekChart.line}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
               <sc-for list="{{weekChart.points}}" as="pt" hint-placeholder-count="6">
@@ -848,7 +850,8 @@ button{font-family:Outfit,system-ui,sans-serif}
               <svg width="100%" height="128" viewBox="0 0 300 128" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 0">
                 <path d="M0 8 L300 8" stroke="#353538" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
                 <path d="{{monthChart.cross}}" stroke="#9A9AA0" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path>
-                <path d="{{monthChart.area}}" fill="#2A9E7A" fill-opacity="0.16"></path>
+                <defs><linearGradient id="pcGradMonth" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128"><stop offset="0" stop-color="#2A9E7A" stop-opacity="0.35"></stop><stop offset="1" stop-color="#2A9E7A" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="{{monthChart.area}}" fill="url(#pcGradMonth)"></path>
                 <path d="{{monthChart.line}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
               <sc-for list="{{monthChart.points}}" as="pt" hint-placeholder-count="6">
@@ -993,7 +996,8 @@ button{font-family:Outfit,system-ui,sans-serif}
               <svg width="100%" height="128" viewBox="0 0 300 128" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 0">
                 <path d="M0 8 L300 8" stroke="#353538" stroke-width="1" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"></path>
                 <path d="{{allChart.cross}}" stroke="#9A9AA0" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></path>
-                <path d="{{allChart.area}}" fill="#2A9E7A" fill-opacity="0.16"></path>
+                <defs><linearGradient id="pcGradAll" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="128"><stop offset="0" stop-color="#2A9E7A" stop-opacity="0.35"></stop><stop offset="1" stop-color="#2A9E7A" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="{{allChart.area}}" fill="url(#pcGradAll)"></path>
                 <path d="{{allChart.line}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
               </svg>
               <sc-for list="{{allChart.points}}" as="pt" hint-placeholder-count="6">
@@ -2232,10 +2236,21 @@ button{font-family:Outfit,system-ui,sans-serif}
             <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid #4A4A4E"></div>
             <div role="group" aria-label="Drinks and water per hour" style="position: relative; height: 100%; display: flex; align-items: stretch">
               <sc-for list="{{hours}}" as="h" hint-placeholder-count="5">
-                <div role="img" aria-label="{{h.aria}}" style="flex: 1 1 0; min-width: 0; height: 100%; padding: 0 2px; border-radius: 8px 8px 0 0; background: {{h.selBg}}; display: flex; align-items: flex-end; justify-content: center; gap: 2px">
-                  <span style="width: 14px; height: {{h.dH}}; border-radius: 4px 4px 0 0; background: #2A9E7A"></span>
-                  <span style="width: 14px; height: {{h.wH}}; border-radius: 4px 4px 0 0; background: #3B82D9"></span>
-                </div>
+                <div role="img" aria-label="{{h.aria}}" style="flex: 1 1 0; min-width: 0; height: 100%; border-radius: 8px 8px 0 0; background: {{h.selBg}}"></div>
+              </sc-for>
+              <svg width="100%" height="100%" viewBox="0 0 300 121" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; top: 0; pointer-events: none">
+                <defs>
+                  <linearGradient id="pcGradHourDrink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="121"><stop offset="0" stop-color="#2A9E7A" stop-opacity="0.35"></stop><stop offset="1" stop-color="#2A9E7A" stop-opacity="0"></stop></linearGradient>
+                  <linearGradient id="pcGradHourWater" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="121"><stop offset="0" stop-color="#3B82D9" stop-opacity="0.2"></stop><stop offset="1" stop-color="#3B82D9" stop-opacity="0"></stop></linearGradient>
+                </defs>
+                <path d="{{hourWaterArea}}" fill="url(#pcGradHourWater)"></path>
+                <path d="{{hourDrinkArea}}" fill="url(#pcGradHourDrink)"></path>
+                <path d="{{hourWaterLine}}" fill="none" stroke="#3B82D9" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                <path d="{{hourDrinkLine}}" fill="none" stroke="#2A9E7A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <sc-for list="{{hours}}" as="h" hint-placeholder-count="5">
+                <span aria-hidden="true" style="position: absolute; left: {{h.x}}; bottom: {{h.wH}}; width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; background: #3B82D9; pointer-events: none"></span>
+                <span aria-hidden="true" style="position: absolute; left: {{h.x}}; bottom: {{h.dH}}; width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; background: #2A9E7A; pointer-events: none"></span>
               </sc-for>
             </div>
           </div>
@@ -4085,6 +4100,25 @@ class Component extends DCLogic {
     // ----- Charts, all time and calories
     const chartSel = s.chartSel || {};
     // Line graph: points spaced evenly, with a dashed line marking the selected point.
+    const smoothPath = (pts) => {
+      const n = pts.length;
+      if (!n) return '';
+      const f1 = (v) => v.toFixed(1);
+      const slopes = pts.map((q, i) => {
+        if (n < 2) return 0;
+        const dPrev = i > 0 ? (q[1] - pts[i - 1][1]) / (q[0] - pts[i - 1][0]) : null;
+        const dNext = i < n - 1 ? (pts[i + 1][1] - q[1]) / (pts[i + 1][0] - q[0]) : null;
+        if (dPrev === null) return dNext;
+        if (dNext === null) return dPrev;
+        if (dPrev * dNext <= 0) return 0;
+        return 2 * dPrev * dNext / (dPrev + dNext);
+      });
+      return 'M' + f1(pts[0][0]) + ' ' + f1(pts[0][1]) + pts.slice(1).map((q, j) => {
+        const p0 = pts[j];
+        const h = (q[0] - p0[0]) / 3;
+        return ' C' + f1(p0[0] + h) + ' ' + f1(p0[1] + slopes[j] * h) + ' ' + f1(q[0] - h) + ' ' + f1(q[1] - slopes[j + 1] * h) + ' ' + f1(q[0]) + ' ' + f1(q[1]);
+      }).join('');
+    };
     const makeChart = (key, items, unit) => {
       const n = items.length;
       const max = Math.max(1, ...items.map((it) => it.value));
@@ -4093,7 +4127,8 @@ class Component extends DCLogic {
       const xOf = (i) => (i + 0.5) / Math.max(1, n);
       const yOf = (v) => 8 + (1 - v / max) * 112;
       const pts = items.map((it, i) => [xOf(i) * 300, yOf(it.value)]);
-      const line = pts.length ? 'M' + pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L') : '';
+      // Smooth line: monotone cubic, so it never overshoots past a dot and passes through every dot.
+      const line = smoothPath(pts);
       const area = pts.length > 1 ? line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' 128 L' + pts[0][0].toFixed(1) + ' 128 Z' : '';
       return {
         caption: n ? items[pick].detail : '',
@@ -4517,6 +4552,18 @@ class Component extends DCLogic {
       h.labelWeight = on ? '700' : '500';
       h.aria = h.label + ' to ' + fmt(h.start + 60) + ': ' + h.d + (h.d === 1 ? ' drink, ' : ' drinks, ') + h.w + ' water';
     });
+    // Smooth lines for drinks and water on the same scale (plot is 121 units tall).
+    const hX = (i) => (i + 0.5) / Math.max(1, hours.length) * 300;
+    const hY = (v) => (1 - v / hMax) * 121;
+    const hourPaths = (key) => {
+      const pts = hours.map((h, i) => [hX(i), hY(h[key])]);
+      const line = smoothPath(pts);
+      const area = pts.length > 1 ? line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' 121 L' + pts[0][0].toFixed(1) + ' 121 Z' : '';
+      return { line: line, area: area };
+    };
+    const hDrinkPath = hourPaths('d');
+    const hWaterPath = hourPaths('w');
+    hours.forEach((h, i) => { h.x = (hX(i) / 3).toFixed(2) + '%'; });
     const hSel = hours[hPick];
     const hourCaption = hSel ? 'Busiest hour: ' + hSel.label + ' to ' + fmt(hSel.start + 60) + ' · ' + hSel.d + (hSel.d === 1 ? ' drink' : ' drinks') + ' · ' + hSel.w + ' water' : '';
     const durMins = view.endTick;
@@ -5593,6 +5640,10 @@ class Component extends DCLogic {
       hourMidLine: (7 + (1 - hMid / hMax) * 121).toFixed(1) + 'px',
       hourMidTop: (7 + (1 - hMid / hMax) * 121 - 7).toFixed(1) + 'px',
       hourCaption: hourCaption,
+      hourDrinkLine: hDrinkPath.line,
+      hourDrinkArea: hDrinkPath.area,
+      hourWaterLine: hWaterPath.line,
+      hourWaterArea: hWaterPath.area,
       goHome: () => this.setState({ screen: 'quiz', qIdx: 0 }),
       less: () => this.setState({ plan: Math.max(1, s.plan - 1), bigPlanOk: s.plan - 1 > 10 ? s.bigPlanOk : false }),
       // No upper limit, but going past 10 asks once.
