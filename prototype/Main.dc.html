@@ -4124,7 +4124,7 @@ class Component extends DCLogic {
         midTop: (yOf(Math.round(max / 2)) - 7).toFixed(1) + 'px',
         line: line,
         area: area,
-        cross: n ? 'M' + (xOf(pick) * 300).toFixed(1) + ' 8 L' + (xOf(pick) * 300).toFixed(1) + ' 128' : '',
+        cross: n ? 'M' + (xOf(pick) * 300).toFixed(1) + ' ' + yOf(items[pick].value).toFixed(1) + ' L' + (xOf(pick) * 300).toFixed(1) + ' 128' : '',
         points: items.map((it, i) => ({
           x: (xOf(i) * 100).toFixed(2) + '%',
           y: yOf(it.value).toFixed(1) + 'px',
