@@ -17,7 +17,7 @@
 
   // Screens and keys that shouldn't come back after a restart.
   const TRANSIENT = ['preSheet', 'consentHint', 'consentMore', 'pwShown', 'mkKept', 'banner', 'anim', 'picker', 'pickerTarget', 'typeMenu', 'legalSheet', 'islandOpen',
-    'waterFirst', 'tickHint', 'emailErr', 'passwordDraft', 'confirmDelAcct', 'planDrinkOpen', 'bigPlanAsk', 'quickOpen', 'timeAsk', 'earlyAsk', 'endAsk', 'hourSel', 'quickAt', 'deleteNightAsk', 'iconPickFor', 'accountBusy', 'accountNote', 'accountErr', 'taxiSheet', 'checkEdit', 'checkDraft', 'avatarPick', 'avatarErr', 'lockAuth', 'lockToast', 'countryPick', 'callAsk', 'locating', 'deleteNightsAsk', 'nightsDeleted', 'testerOpen', 'startCheckAsk'];
+    'waterFirst', 'tickHint', 'emailErr', 'passwordDraft', 'confirmDelAcct', 'planDrinkOpen', 'bigPlanAsk', 'quickOpen', 'timeAsk', 'earlyAsk', 'endAsk', 'hourSel', 'quickAt', 'deleteNightAsk', 'iconPickFor', 'accountBusy', 'accountNote', 'accountErr', 'taxiSheet', 'checkEdit', 'checkDraft', 'avatarPick', 'avatarErr', 'lockAuth', 'lockToast', 'countryPick', 'callAsk', 'locating', 'deleteNightsAsk', 'nightsDeleted', 'testerOpen', 'startCheckAsk', 'sizeTab', 'quizSearch', 'drinkEdit', 'addOpen', 'addSearch', 'addGroups', 'quizGroups'];
 
   // ---------- styles from the prototype
   const style = document.createElement('style');
@@ -180,7 +180,10 @@
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      const st = raw ? JSON.parse(raw) : null;
+      // Drink type and Drink sizes became one My drinks page: open that instead of a blank page.
+      if (st && (st.settingsPage === 'sizes' || st.settingsPage === 'drinktype')) st.settingsPage = 'mydrinks';
+      return st;
     } catch (e) {
       return null;
     }
